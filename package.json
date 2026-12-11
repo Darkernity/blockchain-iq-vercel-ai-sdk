@@ -1,0 +1,25 @@
+{
+  "name": "biq-vercel-ai-sdk",
+  "version": "1.0.0",
+  "description": "Blockchain IQ market data and deterministic risk windows for the Vercel AI SDK.",
+  "type": "module",
+  "exports": "./src/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo:agent": "node examples/agent-demo.js",
+    "demo:free": "node examples/demo.js free",
+    "demo:paid": "node examples/demo.js paid",
+    "scan:secrets": "node scripts/scan-secrets.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@x402/core": "2.34.0",
+    "@x402/evm": "2.34.0",
+    "ai": "7.1.4",
+    "viem": "2.58.13",
+    "zod": "4.6.7"
+  }
+}
