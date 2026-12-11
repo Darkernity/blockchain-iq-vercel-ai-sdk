@@ -1,0 +1,12 @@
+{
+  "source": "Blockchain IQ",
+  "disclaimer": "Market data and analysis, not investment advice.",
+  "data": [
+    { "date": "2026-12-18", "time": "07:00", "title": "GDP revision", "category": "Macro", "importance": 3 },
+    { "date": "2026-12-13", "time": "07:01", "title": "Employment survey", "category": "Macro", "importance": 3 },
+    { "date": "2026-12-11", "time": "07:30", "title": "Fed press briefing", "category": "Monetary", "importance": 3 },
+    { "date": "2026-12-11", "time": "06:59", "title": "Earlier release", "category": "Macro", "importance": 3 },
+    { "date": "2026-12-18", "time": "07:01", "title": "Outside the window", "category": "Macro", "importance": 3 },
+    { "date": "2026-12-14", "time": null, "title": "Regional report", "category": "Macro", "importance": 1 }
+  ]
+}

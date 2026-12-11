@@ -1,0 +1,12 @@
+{
+  "fixture": true,
+  "source": "Blockchain IQ",
+  "fetchedAt": null,
+  "data": {
+    "chain": "btc",
+    "asOf": "2026-12-10",
+    "transactions": { "value": 400000, "unit": "count", "basis": "UTC daily total" },
+    "activeAddresses": { "value": 600000, "unit": "count", "basis": "Distinct addresses for the UTC day" },
+    "fees": { "value": 3.25, "unit": "BTC", "basis": "Fees paid to miners for the UTC day" }
+  }
+}

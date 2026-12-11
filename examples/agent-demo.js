@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { MockLanguageModelV4 } from 'ai/test';
+import { RESOURCES } from '../src/catalog.js';
+import { blockchainIqTools } from '../src/index.js';
+import { askRiskWindow } from './ask-risk-window.js';
+
+const briefFixture = JSON.parse(readFileSync(new URL('../test/fixtures/brief.json', import.meta.url), 'utf8'));
+const usage = {
+  inputTokens: { total: undefined, noCache: undefined, cacheRead: undefined, cacheWrite: undefined },
+  outputTokens: { total: undefined, text: undefined, reasoning: undefined },
+};
+const pct = value => `${value > 0 ? '+' : ''}${value}%`;
+const nextEvent = digest => {
+  const event = digest.events.next48h[0] ?? digest.events.laterThisWeek[0];
+  return event ? `${event.title} (${event.at}${event.time === null ? ' ET, time unspecified' : ''}).` : 'No high-importance event in the window.';
+};
+
+const turns = [
+  {
+    time: '12:00', question: 'Which coins moved the most in 24 hours?', status: 'fresh', fetches: 1,
+    answer: digest => digest.movers['24h'].map(row => `${row.symbol} ${pct(row.changePct)}`).join(', ') + '.',
+  },
+  {
+    time: '12:05', question: 'Which moves run against the 30-day trend?', status: 'reused', fetches: 1,
+    answer: digest => digest.divergences.map(row =>
+      `${row.symbol} ${pct(row.change24hPct)} over 24h vs ${pct(row.change30dPct)} over 30d`).join('. ') + '.',
+  },
+  {
+    time: '12:20', question: 'What is the next high-importance event?', status: 'reused', fetches: 1,
+    answer: nextEvent,
+  },
+  {
+    time: '12:31', question: 'The Fed briefing window passed. What comes next?', status: 'fresh', fetches: 2,
+    answer: nextEvent,
+  },
+];
+
+let now;
+let fetches = 0;
+const { riskWindow } = blockchainIqTools({
+  maxSpendUsd: 0,
+  riskWindow: { now: () => now },
+  async fetchImpl(url, init) {
+    assert.equal(url, RESOURCES.marketBrief.url);
+    assert.equal(new Headers(init.headers).has('PAYMENT-SIGNATURE'), false);
+    const brief = structuredClone(briefFixture);
+    // Simulate a new snapshot from the same fixture after the scheduled event.
+    if (++fetches === 2) brief.data.asOf = now;
+    return Response.json(brief);
+  },
+});
+
+function fixtureModel(turn) {
+  const toolCallId = `fixture-${turn.time}`;
+  return new MockLanguageModelV4({
+    doGenerate({ prompt, tools, toolChoice }) {
+      const last = prompt.at(-1);
+      if (last.role === 'user') {
+        assert.deepEqual(tools.map(tool => tool.name), ['riskWindow']);
+        assert.equal(tools[0].inputSchema.additionalProperties, false);
+        return {
+          content: [{ type: 'tool-call', toolCallId, toolName: 'riskWindow', input: '{}' }],
+          finishReason: { unified: 'tool-calls', raw: undefined }, usage, warnings: [],
+        };
+      }
+      assert.equal(toolChoice.type, 'none');
+      assert.equal(last.role, 'tool');
+      const part = last.content.find(part => part.type === 'tool-result' && part.toolCallId === toolCallId);
+      assert.equal(part?.output.type, 'json');
+      return {
+        content: [{ type: 'text', text: turn.answer(part.output.value.digest) }],
+        finishReason: { unified: 'stop', raw: undefined }, usage, warnings: [],
+      };
+    },
+  });
+}
+
+const messages = [];
+let reuses = 0;
+console.log('OFFLINE FIXTURE | scripted model | unsigned /brief | cap $0.00');
+for (const turn of turns) {
+  now = `2026-12-11T${turn.time}:00.000Z`;
+  messages.push({ role: 'user', content: turn.question });
+  const model = fixtureModel(turn);
+  const { answer, output, responseMessages } = await askRiskWindow({ model, riskWindow, messages });
+  assert.equal(model.doGenerateCalls.length, 2);
+  assert.ok(answer);
+  messages.push(...responseMessages);
+
+  const { cache, digest, payment, spend } = output;
+  assert.equal(payment, null);
+  assert.equal(cache.status, turn.status);
+  assert.equal(fetches, turn.fetches);
+  if (cache.status === 'reused') reuses++;
+  console.log(`\n${turn.time} UTC  ${turn.question}`);
+  console.log(`  Scripted answer  ${answer}`);
+  console.log(`  ${cache.status} (${cache.reason}) | fixture fetches ${fetches} | ${spend.status}`);
+  console.log(`  Source asOf ${digest.provenance.sourceAsOf} | refreshAt ${cache.refreshAt}`);
+}
+console.log(`\n${turns.length} questions | ${fetches} fixture fetches | ${reuses} cache reuses | actual spend $0.00`);

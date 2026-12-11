@@ -8,6 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "judge": "npm run demo:agent && npm test -- --test-reporter=spec && npm run scan:secrets",
     "test": "node --test",
     "demo:agent": "node examples/agent-demo.js",
     "demo:free": "node examples/demo.js free",

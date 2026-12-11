@@ -1,0 +1,19 @@
+{
+  "source": "Blockchain IQ",
+  "disclaimer": "Market data and analysis, not investment advice.",
+  "data": {
+    "asOf": "2026-12-11T11:59:00.000Z",
+    "coins": [
+      { "symbol": "eth", "price": 3400, "change24h": -5.5, "change7d": -9.2, "change30d": 6, "marketCapRank": 2, "priceSource": "biq" },
+      { "symbol": "btc", "price": 97000, "change24h": 5.5, "change7d": 4, "change30d": -11.25, "marketCapRank": 1, "priceSource": "biq" },
+      { "symbol": "sol", "price": 137, "change24h": 1.25, "change7d": 9.2, "change30d": 3, "marketCapRank": 5, "priceSource": "biq" },
+      { "symbol": "xrp", "price": null, "change24h": null, "change7d": null, "change30d": null, "marketCapRank": null, "priceSource": "biq" }
+    ],
+    "events": [
+      { "date": "2026-12-11", "time": "07:30", "title": "Fed press briefing", "category": "Monetary", "importance": 3 },
+      { "date": "2026-12-13", "time": "07:00", "title": "Token unlock", "category": "Crypto", "importance": 3 },
+      { "date": "2026-12-11", "time": "09:00", "title": "Wholesale inventories", "category": "Macro", "importance": 2 }
+    ],
+    "flags": ["Thin weekend liquidity.", "Cross-market divergence.", "Thin weekend liquidity."]
+  }
+}

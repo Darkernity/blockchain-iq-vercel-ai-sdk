@@ -1,0 +1,107 @@
+{
+  "fixture": true,
+  "digest": {
+    "asOf": "2026-12-11T12:00:00.000Z",
+    "provenance": {
+      "source": "Blockchain IQ",
+      "sourceAsOf": "2026-12-11T11:59:00.000Z",
+      "fetchedAt": "2026-12-11T12:00:00.000Z",
+      "ageBasis": "sourceAsOf",
+      "missingCoinFields": [
+        {
+          "symbol": "XRP",
+          "fields": [
+            "price",
+            "change24h",
+            "change7d",
+            "change30d",
+            "marketCapRank"
+          ]
+        }
+      ]
+    },
+    "refresh": {
+      "decision": "reuse",
+      "refreshAt": "2026-12-11T12:30:00.000Z",
+      "reason": "high_importance_event",
+      "event": {
+        "title": "Fed press briefing",
+        "at": "2026-12-11T12:30:00.000Z"
+      }
+    },
+    "movers": {
+      "24h": [
+        {
+          "symbol": "BTC",
+          "changePct": 5.5
+        },
+        {
+          "symbol": "ETH",
+          "changePct": -5.5
+        }
+      ],
+      "7d": [
+        {
+          "symbol": "ETH",
+          "changePct": -9.2
+        },
+        {
+          "symbol": "SOL",
+          "changePct": 9.2
+        }
+      ]
+    },
+    "divergences": [
+      {
+        "symbol": "BTC",
+        "change24hPct": 5.5,
+        "change30dPct": -11.25
+      },
+      {
+        "symbol": "ETH",
+        "change24hPct": -5.5,
+        "change30dPct": 6
+      }
+    ],
+    "events": {
+      "next48h": [
+        {
+          "title": "Fed press briefing",
+          "at": "2026-12-11T12:30:00.000Z"
+        },
+        {
+          "title": "Token unlock",
+          "at": "2026-12-13T12:00:00.000Z"
+        }
+      ],
+      "laterThisWeek": [],
+      "sources": [
+        "brief"
+      ]
+    },
+    "riskFlags": [
+      "Thin weekend liquidity.",
+      "Cross-market divergence."
+    ],
+    "whatToWatch": [
+      "BTC had the largest 24h move (+5.5%).",
+      "ETH had the largest 7d move (-9.2%).",
+      "BTC's 24h move (+5.5%) runs opposite its 30d move (-11.25%).",
+      "Watch the scheduled Fed press briefing event (2026-12-11T12:30:00.000Z).",
+      "The Blockchain IQ risk flags include “Thin weekend liquidity.”"
+    ],
+    "disclaimer": "Market data and analysis, not investment advice."
+  },
+  "atEventBoundary": {
+    "asOf": "2026-12-11T12:30:00.000Z",
+    "refresh": {
+      "decision": "refresh_warranted",
+      "refreshAt": "2026-12-11T12:30:00.000Z",
+      "reason": "high_importance_event",
+      "event": {
+        "title": "Fed press briefing",
+        "at": "2026-12-11T12:30:00.000Z"
+      }
+    }
+  }
+}
