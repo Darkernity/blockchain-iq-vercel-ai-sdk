@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MockLanguageModelV4 } from 'ai/test';
 import { RESOURCES } from '../src/catalog.js';
-import { blockchainIqTools } from '../src/index.js';
+import { blockchainIqTools, composeRiskWindowBrief } from '../src/index.js';
 import { askRiskWindow } from './ask-risk-window.js';
 
 const briefFixture = JSON.parse(readFileSync(new URL('../test/fixtures/brief.json', import.meta.url), 'utf8'));
@@ -19,7 +19,7 @@ const nextEvent = digest => {
 const turns = [
   {
     time: '12:00', question: 'Which coins moved the most in 24 hours?', status: 'fresh', fetches: 1,
-    answer: digest => digest.movers['24h'].map(row => `${row.symbol} ${pct(row.changePct)}`).join(', ') + '.',
+    answer: digest => digest.whatToWatch[0],
   },
   {
     time: '12:05', question: 'Which moves run against the 30-day trend?', status: 'reused', fetches: 1,
@@ -31,8 +31,8 @@ const turns = [
     answer: nextEvent,
   },
   {
-    time: '12:31', question: 'The Fed briefing window passed. What comes next?', status: 'fresh', fetches: 2,
-    answer: nextEvent,
+    time: '12:31', question: 'Can we rank all four now? What comes next?', status: 'fresh', fetches: 2,
+    answer: digest => `${digest.whatToWatch[0]} Next event: ${nextEvent(digest)}`,
   },
 ];
 
@@ -45,8 +45,13 @@ const { riskWindow } = blockchainIqTools({
     assert.equal(url, RESOURCES.marketBrief.url);
     assert.equal(new Headers(init.headers).has('PAYMENT-SIGNATURE'), false);
     const brief = structuredClone(briefFixture);
-    // Simulate a new snapshot from the same fixture after the scheduled event.
-    if (++fetches === 2) brief.data.asOf = now;
+    // The simulated post-event snapshot now includes XRP. No claim of causation.
+    if (++fetches === 2) {
+      brief.data.asOf = now;
+      Object.assign(brief.data.coins.find(coin => coin.symbol === 'xrp'), {
+        price: 2, change24h: 7.25, change7d: 2, change30d: 4, marketCapRank: 4,
+      });
+    }
     return Response.json(brief);
   },
 });
@@ -97,5 +102,21 @@ for (const turn of turns) {
   console.log(`  Scripted answer  ${answer}`);
   console.log(`  ${cache.status} (${cache.reason}) | fixture fetches ${fetches} | ${spend.status}`);
   console.log(`  Source asOf ${digest.provenance.sourceAsOf} | refreshAt ${cache.refreshAt}`);
+  const { status, coverage, freshness, reasons } = digest.decision;
+  console.log(`  Decision ${status} | ${coverage.presentCoins}/${coverage.expectedCoins} coins | ` +
+    `${coverage.completeRows} complete rows | ${coverage.missingFields} missing fields | ` +
+    `age ${freshness.snapshotAgeMinutes}m | refresh in ${freshness.minutesUntilRefresh}m | ` +
+    reasons.map(reason => reason.code).join(', '));
+  const ranking = digest.rankings['24h'];
+  assert.equal(ranking.action, fetches === 1 ? 'compare_subset' : 'compare_all');
+  assert.deepEqual(ranking.leaders.map(row => row.symbol), fetches === 1 ? ['BTC', 'ETH'] : ['XRP']);
+  if (turn.time === '12:20') {
+    const boundary = composeRiskWindowBrief({
+      brief: output.data, asOf: cache.refreshAt, fetchedAt: digest.provenance.fetchedAt,
+    });
+    assert.equal(boundary.rankings['24h'].action, 'refresh');
+    assert.deepEqual(boundary.rankings['24h'].leaders, []);
+    console.log(`\n${cache.refreshAt.slice(11, 16)} UTC  Same brief at cutoff | no request | ${boundary.whatToWatch[0]}`);
+  }
 }
 console.log(`\n${turns.length} questions | ${fetches} fixture fetches | ${reuses} cache reuses | actual spend $0.00`);

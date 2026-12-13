@@ -29,6 +29,26 @@
         "at": "2026-12-11T12:30:00.000Z"
       }
     },
+    "decision": {
+      "status": "use_with_caution",
+      "coverage": {
+        "expectedCoins": 4,
+        "presentCoins": 4,
+        "completeRows": 3,
+        "missingFields": 5,
+        "missingCoins": []
+      },
+      "freshness": {
+        "snapshotAgeMinutes": 1,
+        "minutesUntilRefresh": 30
+      },
+      "reasons": [
+        {
+          "code": "missing_fields",
+          "evidence": "provenance.missingCoinFields"
+        }
+      ]
+    },
     "movers": {
       "24h": [
         {
@@ -50,6 +70,42 @@
           "changePct": 9.2
         }
       ]
+    },
+    "rankings": {
+      "24h": {
+        "action": "compare_subset",
+        "measured": 3,
+        "excluded": [
+          "XRP"
+        ],
+        "leaders": [
+          {
+            "symbol": "BTC",
+            "changePct": 5.5
+          },
+          {
+            "symbol": "ETH",
+            "changePct": -5.5
+          }
+        ]
+      },
+      "7d": {
+        "action": "compare_subset",
+        "measured": 3,
+        "excluded": [
+          "XRP"
+        ],
+        "leaders": [
+          {
+            "symbol": "ETH",
+            "changePct": -9.2
+          },
+          {
+            "symbol": "SOL",
+            "changePct": 9.2
+          }
+        ]
+      }
     },
     "divergences": [
       {
@@ -84,8 +140,8 @@
       "Cross-market divergence."
     ],
     "whatToWatch": [
-      "BTC had the largest 24h move (+5.5%).",
-      "ETH had the largest 7d move (-9.2%).",
+      "Largest 24h moves among 3/4 coins (tie): BTC +5.5%, ETH -5.5%. Missing XRP.",
+      "Largest 7d moves among 3/4 coins (tie): ETH -9.2%, SOL +9.2%. Missing XRP.",
       "BTC's 24h move (+5.5%) runs opposite its 30d move (-11.25%).",
       "Watch the scheduled Fed press briefing event (2026-12-11T12:30:00.000Z).",
       "The Blockchain IQ risk flags include “Thin weekend liquidity.”"
@@ -94,6 +150,24 @@
   },
   "atEventBoundary": {
     "asOf": "2026-12-11T12:30:00.000Z",
+    "provenance": {
+      "source": "Blockchain IQ",
+      "sourceAsOf": "2026-12-11T11:59:00.000Z",
+      "fetchedAt": "2026-12-11T12:00:00.000Z",
+      "ageBasis": "sourceAsOf",
+      "missingCoinFields": [
+        {
+          "symbol": "XRP",
+          "fields": [
+            "price",
+            "change24h",
+            "change7d",
+            "change30d",
+            "marketCapRank"
+          ]
+        }
+      ]
+    },
     "refresh": {
       "decision": "refresh_warranted",
       "refreshAt": "2026-12-11T12:30:00.000Z",
@@ -101,6 +175,48 @@
       "event": {
         "title": "Fed press briefing",
         "at": "2026-12-11T12:30:00.000Z"
+      }
+    },
+    "decision": {
+      "status": "refresh",
+      "coverage": {
+        "expectedCoins": 4,
+        "presentCoins": 4,
+        "completeRows": 3,
+        "missingFields": 5,
+        "missingCoins": []
+      },
+      "freshness": {
+        "snapshotAgeMinutes": 31,
+        "minutesUntilRefresh": 0
+      },
+      "reasons": [
+        {
+          "code": "missing_fields",
+          "evidence": "provenance.missingCoinFields"
+        },
+        {
+          "code": "event_reached",
+          "evidence": "refresh.event"
+        }
+      ]
+    },
+    "rankings": {
+      "24h": {
+        "action": "refresh",
+        "measured": 3,
+        "excluded": [
+          "XRP"
+        ],
+        "leaders": []
+      },
+      "7d": {
+        "action": "refresh",
+        "measured": 3,
+        "excluded": [
+          "XRP"
+        ],
+        "leaders": []
       }
     }
   }
