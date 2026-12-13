@@ -1,41 +1,91 @@
 # Risk Window for the Vercel AI SDK
 
-Ask what moved in crypto, which moves run against the monthly trend, and what event comes next. One Blockchain IQ brief can answer all three. The `riskWindow` tool rebuilds its digest from the cached snapshot for the time of each question. A question at or after the next timed high-importance event or the one-hour age cutoff requests another brief. The host controls the USDC budget.
+**Can the agent name a market leader yet?** One Blockchain IQ brief lets `riskWindow` rank BTC, ETH, SOL and XRP, spot moves against the 30-day trend and check the next major event. It names ties, shows which figures are missing and stops using the ranking when the brief expires. The host sets the USDC budget.
 
-```text
-UTC     Offline fixture question             /brief decision       Total fetches
-12:00   Which coins moved the most?          Fetch once                  1
-12:05   Which moves buck the 30-day trend?   Reuse the same brief        1
-12:20   What event comes next?               Reuse the same brief        1
-12:30   Fed briefing begins                  Cache cutoff                1
-12:31   What comes after the briefing?       Fetch on this question      2
-```
-
-**Try it in one command from a clean checkout with Node.js 22 or newer.**
+**Try the offline demo** from a clean checkout on Node.js 22+ with npm. No model download, wallet or network access is needed after installation.
 
 ```sh
-npm ci --ignore-scripts --no-audit && npm run judge
+npm ci --ignore-scripts --no-audit && npm run demo:agent
 ```
 
-Expect `4 questions | 2 fixture fetches | 2 cache reuses | actual spend $0.00`, then 104 passing tests and `Secret scan passed.` The demo runs the installed AI SDK with a scripted model and an unsigned fixture. Each answer comes from the tool result. The two reuses avoided two fixture fetches compared with fetching once per question. Live dollar savings depend on the actual quotes.
+| UTC | What the scripted agent can say from its fixtures |
+| --- | --- |
+| 12:00 | BTC +5.5% and ETH −5.5% tie for the largest absolute 24h move among three measured coins. The XRP change is missing. |
+| 12:05 | Both moves run against the monthly trend. Reuse the same brief. |
+| 12:20 | The Fed briefing is ten minutes away. Reuse with caution. |
+| 12:30 | The old ranking expires. The clock check makes no request. |
+| 12:31 | The next question fetches a second fixture. XRP now has data and leads all four at +7.25%. |
 
-**Separate local-model verification (December 11 UTC / December 12 in Beijing).** The unchanged `askRiskWindow` helper ran against the real Qwen3-0.6B Q8_0 model through llama.cpp and the official `@ai-sdk/openai-compatible` adapter, with only an unsigned fixture and a zero cap. It called `riskWindow({})` and then returned a text-only answer. This is a local model check, not a hosted-provider check. The default judge demo above remains scripted and needs no model download.
+Expect `4 questions | 2 fixture fetches | 2 cache reuses | actual spend $0.00`. Run `npm run judge` for the demo, **120 cases across five test files** and the secret scan. Some test runners report only the file count. [Verification record](SUBMISSION.md)
 
-**Paid evidence.** On December 11, 2026, this package settled one $0.01 brief on Base under a $0.01 cap, for 10,000 atomic USDC to the pinned Blockchain IQ recipient, with facilitator-paid gas. The on-chain transfer and wallet balance were reconciled after the call. [BaseScan receipt](https://basescan.org/tx/0x410cc25080d96700d74328989ac5d20dc0a58180aba0c2ad7d9baaf9840005ac)
+**One paid brief on Base** costs $0.01 at the bundled price. Run `npm run demo:quote` without a wallet, then [use the one-time prompt](#make-one-live-paid-call) for `npm run demo:paid` if you approve the cost. The quote alone cannot settle a payment.
+
+**Evidence and limits.** [December 11, 2026 Base settlement](https://basescan.org/tx/0x410cc25080d96700d74328989ac5d20dc0a58180aba0c2ad7d9baaf9840005ac) for 10,000 atomic USDC. This predates tighter receipt checks, the decision card and rankings. [Earlier local Qwen3 run](SUBMISSION.md#earlier-local-model-verification) used a fixture. No new payment or cloud model verification accompanies this revision.
 
 ## Make one live paid call
 
-1. Check the current price of `GET /api/x402/v1/brief`. The bundled reference is $0.01. Use a dedicated, low-balance wallet funded with USDC on Base mainnet. [Blockchain IQ catalog](https://www.blockchainiq.co/api/x402/v1)
-2. For a clean checkout, copy `.env.example` to `.env`. Edit that local file to set `BIQ_PRIVATE_KEY` to your wallet's 0x-prefixed 32-byte key and `BIQ_MAX_SPEND_USD` to the decimal amount you approve, e.g. `0.01`. You can also supply both variables in the host environment. Only the paid CLI loads the optional file. Existing environment values take precedence. A blank or unset cap uses the bundled brief price.
-3. Run the following once.
+From the package directory after installation, check the network and the actual brief route. These commands ignore wallet settings, including `.env`.
 
 ```sh
-npm run demo:paid
+npm run demo:free
+npm run demo:quote
 ```
 
-A successful paid call prints JSON with the original `data` envelope, a `digest` with provenance and refresh time, and `payment`. At the reference price on Base, `payment.amountAtomic` is `"10000"` and `payment.network` is `"eip155:8453"`. Read the settlement transaction at `payment.receipt.transaction`. If valid data arrives without a usable receipt, the CLI preserves the JSON on stdout, exits **2**, and reports `MISSING_RECEIPT` on stderr. A reported receipt must match the authorized payer and amount when those fields are present. Exit **0** with a reported receipt is not independent chain verification. Check Base USDC transfers before another attempt. [Blockchain IQ payment flow](https://www.blockchainiq.co/agents/how-x402-works)
+- `demo:free` returns dated Bitcoin activity, transaction counts, active addresses and fees. [Earlier sample](examples/sample-output.json)
+- `demo:quote` sends one unsigned GET to `/api/x402/v1/brief`. It checks the HTTP 402 with the paid client's `guardPayment` at a fixed $0.01 ceiling. At the bundled price expect `status: "fits_under_cap"`, `amountAtomic: "10000"`, `network: "eip155:8453"` and `payment: null`. A higher amount, wrong recipient, redirect, malformed challenge or missing 402 fails the check. Stop and check the [live catalog](https://www.blockchainiq.co/api/x402/v1) if the result differs. A quote neither reserves the price nor verifies your wallet balance.
+- If your environment requires an HTTPS proxy, use the configured proxy with `NODE_USE_ENV_PROXY=1` on a Node build that supports it, such as 22.24.0. Retry the unsigned checks first.
 
-For a live, wallet-free connectivity check, `npm run demo:free` returns Bitcoin network activity with the source, retrieval time and dated values for transactions, active addresses and fees. Each metric carries its unit and basis. [Saved live free response from December 11](examples/sample-output.json)
+**Paid step.** Use a dedicated low-balance wallet with USDC on **Base mainnet**. In an interactive Bash terminal, run this block once and enter the wallet's 0x-prefixed 32-byte key at the hidden prompt. Keep it out of chat, command history and the checkout. The subshell limits the variables to this run.
+
+```bash
+(
+  set +x
+  IFS= read -r -s -p 'Dedicated Base key (hidden) > ' BIQ_PRIVATE_KEY </dev/tty || exit 1
+  printf '\n'
+  [[ -n "$BIQ_PRIVATE_KEY" ]] || exit 1
+  export BIQ_PRIVATE_KEY BIQ_MAX_SPEND_USD=0.01
+  npm run --silent demo:paid
+)
+```
+
+Hosts that already supply `BIQ_PRIVATE_KEY` and `BIQ_MAX_SPEND_USD` can run `npm run --silent demo:paid` directly instead of using the prompt. Only the paid CLI loads an optional local `.env` file. Existing environment values take precedence. A blank or unset cap uses the bundled brief price. Avoid leaving a local environment file behind. The secret scan deliberately flags it.
+
+The paid command checks a **new** quote. A successful result prints JSON with the original `data`, a `digest` and `payment`. At the reference price, expect `payment.amountAtomic` of `"10000"` and `payment.network` of `"eip155:8453"`. Confirm `payment.receipt.transaction` against Base USDC transfers. A reported payer or amount must match the authorization when present.
+
+| Exit | What to do |
+| --- | --- |
+| 0 | Check the reported settlement on Base. CLI validation alone cannot confirm a chain transfer. |
+| 2 · `MISSING_RECEIPT` | Keep stdout JSON. Data arrived without a usable settlement receipt. Reconcile before another attempt. |
+| 1 | Read the error code and [troubleshooting](#troubleshooting). If a signed request may have gone out, check transfers before retrying. `UNPAID_RESPONSE` means the endpoint returned data without charging. |
+
+[Blockchain IQ payment flow](https://www.blockchainiq.co/agents/how-x402-works)
+
+## Decide what the agent can report
+
+For each of `24h` and `7d`, `digest.rankings` answers a narrower question than the overall decision card. Only the percentage change for that period determines who can be compared. A missing market-cap rank can trigger caution while leaving a daily comparison valid.
+
+| `action` | Meaning |
+| --- | --- |
+| `compare_all` | All four changes are measured. |
+| `compare_subset` | Two or three changes are measured. State the scope and name the `excluded` symbols. |
+| `withhold` | Fewer than two changes are available. No comparative leader. |
+| `refresh` | The cutoff has arrived or the clock is unknown. Do not present the old ranking as current. |
+
+`leaders` includes **every** tie by absolute change, with signs preserved. It is empty for `withhold` and `refresh`. The original `movers` list keeps its two-row limit for inspecting the snapshot. The offline demo changes the synthetic XRP row after the cutoff to show how missing data can change the conclusion. It makes no inference about what caused a price change.
+
+## Read the decision card
+
+Each question recomputes `digest.decision` from the normalized rows and the observation time. The card is advisory. The cache still follows `digest.refresh`, and the card itself never triggers a request.
+
+| `status` in priority order | Rule |
+| --- | --- |
+| `refresh` | The snapshot time is unknown, or `digest.asOf` has reached or passed `refresh.refreshAt`. |
+| `use_with_caution` | A coin or field is missing, or the timed high-importance event setting the cutoff is at most 15 minutes away. |
+| `usable` | All four rows are complete and neither condition above applies. |
+
+- **Coverage.** `coverage.presentCoins` counts distinct BTC, ETH, SOL and XRP rows out of `expectedCoins` (4). `completeRows` counts rows with finite `price`, `change24h`, `change7d`, `change30d` and `marketCapRank`. Zero counts as measured. `missingFields` sums gaps on present rows only. Absent symbols appear in `missingCoins`.
+- **Freshness.** `freshness.snapshotAgeMinutes` rounds elapsed minutes down from the clock selected by `provenance.ageBasis` (source time, falling back to retrieval time). `minutesUntilRefresh` rounds remaining minutes up, with zero at and after the cutoff. Both are `null` without a usable clock. A millisecond before cutoff still shows one minute.
+- **Reasons.** Each `reasons` entry has a `code` and a dotted `evidence` path relative to the digest. Coverage gaps come first and remain visible when refresh is due. Follow `missing_fields` to `provenance.missingCoinFields` and `event_soon` to `refresh.event`. At 12:30 UTC the same fixture changes to `refresh` with `event_reached`. [Before and at the event](examples/risk-window-output.fixture.json)
 
 ## Give an agent the cached reader
 
@@ -70,7 +120,7 @@ All five tools take strictly `{}` through `inputSchema` and validate again at ex
 - **Reuse.** `reused` uses the cached brief. `shared` joins a refresh already in flight. Both report `payment: null` and `spend.status: 'no_new_payment'`. `spend.originalAmountAtomic` is the original authorization amount when known. An unsigned or unknown amount stays null. Neither a prior authorization nor a bundled price measures money saved on a later call.
 - **Payment evidence.** A fresh result reports `unsigned` or `authorization_submitted`. A submitted authorization consumes budget even if the response is lost. Inspect the receipt or transfer history for settlement.
 
-For direct analysis, `composeRiskWindowBrief({ brief, asOf, fetchedAt, calendar })` accepts an explicit observation timestamp and an optional calendar the host already has. The digest preserves nulls as missing and measured zeroes as zero. [Example digest before and at the event](examples/risk-window-output.fixture.json)
+For direct analysis, `composeRiskWindowBrief({ brief, asOf, fetchedAt, calendar })` accepts an explicit observation timestamp and an optional calendar the host already has. It returns the same digest, including `decision`.
 
 ### Cache lifetime, clocks and cancellation
 

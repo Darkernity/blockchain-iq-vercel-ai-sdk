@@ -12,6 +12,7 @@
     "test": "node --test",
     "demo:agent": "node examples/agent-demo.js",
     "demo:free": "node examples/demo.js free",
+    "demo:quote": "node examples/quote-brief.js",
     "demo:paid": "node examples/demo.js paid",
     "scan:secrets": "node scripts/scan-secrets.js"
   },
