@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -9,12 +9,20 @@ import { fileURLToPath } from 'node:url';
 const scanner = fileURLToPath(new URL('../scripts/scan-secrets.js', import.meta.url));
 
 function scan(t, arrange) {
-  const cwd = mkdtempSync(join(tmpdir(), 'biq-scan-test-'));
-  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const dir = mkdtempSync(join(tmpdir(), 'biq-scan-test-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const cwd = mkdtempSync(join(dir, 'input-'));
   arrange(cwd);
-  const run = spawnSync(process.execPath, [scanner], { cwd, env: {}, encoding: 'utf8', timeout: 5000 });
-  assert.ifError(run.error);
-  return run;
+  // Capture outside the scan root, including in sandboxes that block child stdio pipes.
+  const log = join(dir, 'stderr');
+  const stderr = openSync(log, 'w');
+  try {
+    const run = spawnSync(process.execPath, [scanner], { cwd, env: {}, stdio: ['ignore', 'ignore', stderr], timeout: 5000 });
+    assert.ifError(run.error);
+    return { status: run.status, stderr: readFileSync(log, 'utf8') };
+  } finally {
+    closeSync(stderr);
+  }
 }
 
 test('the scanner flags a file symlink even when its target looks harmless', t => {

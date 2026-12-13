@@ -19,7 +19,10 @@ test('digest ranks absolute moves, breaks ties by symbol and reports opposite tr
   ]);
   assert.deepEqual(digest.riskFlags, ['Thin weekend liquidity.', 'Cross-market divergence.']);
   assert.equal(digest.disclaimer, brief.disclaimer);
-  assert.ok(digest.whatToWatch.some(note => note.includes('BTC had the largest 24h move (+5.5%)')));
+  assert.deepEqual(digest.rankings['24h'], {
+    action: 'compare_subset', measured: 3, excluded: ['XRP'], leaders: digest.movers['24h'],
+  });
+  assert.equal(digest.whatToWatch[0], 'Largest 24h moves among 3/4 coins (tie): BTC +5.5%, ETH -5.5%. Missing XRP.');
   assert.ok(digest.whatToWatch.some(note => note.includes('Fed press briefing')));
 });
 
@@ -178,4 +181,169 @@ test('missing source time falls back to tracked fetch time and marks unknown age
   const unknown = composeRiskWindowBrief({ brief, asOf });
   assert.equal(unknown.provenance.ageBasis, null);
   assert.deepEqual(unknown.refresh, { decision: 'refresh_warranted', refreshAt: null, reason: 'snapshot_time_unknown' });
+});
+
+function completeBrief() {
+  const coins = structuredClone(brief.data.coins);
+  Object.assign(coins.find(row => row.symbol === 'xrp'), {
+    price: 2, change24h: 1, change7d: -2, change30d: 3, marketCapRank: 4,
+  });
+  return { asOf, coins, events: [] };
+}
+
+test('coverage depends on the question and all co-leaders survive the two-row movers display', () => {
+  const snapshot = completeBrief();
+  const [, btc, sol] = snapshot.coins;
+  sol.change24h = -5.5;
+  btc.change7d = null;
+  sol.marketCapRank = null;
+  const { decision, rankings, movers } = composeRiskWindowBrief({ brief: snapshot, asOf });
+  assert.equal(decision.status, 'use_with_caution');
+  assert.equal(movers['24h'].length, 2);
+  assert.equal(rankings['24h'].action, 'compare_all');
+  assert.deepEqual(rankings['24h'].leaders.map(row => row.symbol), ['BTC', 'ETH', 'SOL']);
+  assert.equal(rankings['7d'].action, 'compare_subset');
+  assert.deepEqual(rankings['7d'].excluded, ['BTC']);
+});
+
+test('one measured change cannot win a ranking, but two measured zeroes can tie', () => {
+  const snapshot = { asOf, coins: [{ symbol: 'BTC', change24h: 0 }] };
+  const digest = () => composeRiskWindowBrief({ brief: snapshot, asOf });
+  assert.deepEqual(digest().rankings['24h'], {
+    action: 'withhold', measured: 1, excluded: ['ETH', 'SOL', 'XRP'], leaders: [],
+  });
+  assert.match(digest().whatToWatch[0], /Cannot rank 24h moves/);
+  assert.equal(digest().rankings['7d'].action, 'withhold');
+  snapshot.coins.push({ symbol: 'ETH', change24h: 0 });
+  assert.equal(digest().rankings['24h'].action, 'compare_subset');
+  assert.match(digest().whatToWatch[0], /BTC 0%, ETH 0%/);
+});
+
+test('a current leader expires at the event even when the raw ranking is unchanged', () => {
+  const at = time => composeRiskWindowBrief({ brief, asOf: time });
+  const before = at('2026-12-11T12:29:59.999Z');
+  const due = at('2026-12-11T12:30:00Z');
+  assert.deepEqual(before.movers, due.movers);
+  assert.equal(before.rankings['24h'].action, 'compare_subset');
+  assert.equal(due.rankings['24h'].action, 'refresh');
+  assert.deepEqual(due.rankings['24h'].leaders, []);
+  assert.match(due.whatToWatch[0], /Refresh/);
+  assert.ok(due.whatToWatch.every(note => !note.includes('5.5%')));
+  const unknown = composeRiskWindowBrief({ brief: { coins: brief.data.coins }, asOf });
+  assert.equal(unknown.rankings['24h'].action, 'refresh');
+  assert.deepEqual(unknown.rankings['7d'].leaders, []);
+});
+
+test('a complete brief is usable with elapsed whole minutes and remaining partial minutes rounded up', () => {
+  const { decision } = composeRiskWindowBrief({ brief: completeBrief(), asOf: '2026-12-11T12:01:59.999Z' });
+  assert.deepEqual(decision, {
+    status: 'usable',
+    coverage: { expectedCoins: 4, presentCoins: 4, completeRows: 4, missingFields: 0, missingCoins: [] },
+    freshness: { snapshotAgeMinutes: 1, minutesUntilRefresh: 59 },
+    reasons: [
+      { code: 'complete_coverage', evidence: 'decision.coverage' },
+      { code: 'within_window', evidence: 'decision.freshness' },
+    ],
+  });
+});
+
+test('absent coins are separate from missing fields and duplicates or other symbols cannot fill the gap', () => {
+  const snapshot = completeBrief();
+  snapshot.coins = snapshot.coins.filter(row => row.symbol !== 'sol');
+  snapshot.coins.push({ symbol: ' BTC ' }, { symbol: 'DOGE' });
+  const { decision } = composeRiskWindowBrief({ brief: snapshot, asOf });
+  assert.equal(decision.status, 'use_with_caution');
+  assert.deepEqual(decision.coverage,
+    { expectedCoins: 4, presentCoins: 3, completeRows: 3, missingFields: 0, missingCoins: ['SOL'] });
+  assert.deepEqual(decision.reasons, [{ code: 'missing_coins', evidence: 'decision.coverage.missingCoins' }]);
+});
+
+test('missing field count sums individual gaps across incomplete rows and links to the exact fields', () => {
+  const snapshot = completeBrief();
+  const [eth, btc] = snapshot.coins;
+  delete btc.change7d;
+  eth.price = eth.marketCapRank = null;
+  const { decision, provenance } = composeRiskWindowBrief({ brief: snapshot, asOf });
+  assert.equal(decision.status, 'use_with_caution');
+  assert.deepEqual(decision.coverage,
+    { expectedCoins: 4, presentCoins: 4, completeRows: 2, missingFields: 3, missingCoins: [] });
+  assert.deepEqual(decision.reasons, [{ code: 'missing_fields', evidence: 'provenance.missingCoinFields' }]);
+  assert.deepEqual(provenance.missingCoinFields, [
+    { symbol: 'BTC', fields: ['change7d'] }, { symbol: 'ETH', fields: ['price', 'marketCapRank'] },
+  ]);
+});
+
+test('measured zeroes across all five fields leave the row complete', () => {
+  const snapshot = completeBrief();
+  Object.assign(snapshot.coins[0], { price: 0, change24h: 0, change7d: 0, change30d: 0, marketCapRank: 0 });
+  const { decision } = composeRiskWindowBrief({ brief: snapshot, asOf });
+  assert.equal(decision.status, 'usable');
+  assert.equal(decision.coverage.completeRows, 4);
+  assert.equal(decision.coverage.missingFields, 0);
+});
+
+test('the hour cutoff requests refresh exactly when due and never counts down below zero', () => {
+  const at = time => composeRiskWindowBrief({ brief: completeBrief(), asOf: time }).decision;
+  const before = at('2026-12-11T12:59:59.999Z');
+  assert.equal(before.status, 'usable');
+  assert.equal(before.freshness.minutesUntilRefresh, 1);
+  for (const minutes of [0, 5]) {
+    const due = at(`2026-12-11T13:0${minutes}:00Z`);
+    assert.equal(due.status, 'refresh');
+    assert.deepEqual(due.freshness, { snapshotAgeMinutes: 60 + minutes, minutesUntilRefresh: 0 });
+    assert.deepEqual(due.reasons, [{ code: 'max_age_reached', evidence: 'decision.freshness.snapshotAgeMinutes' }]);
+  }
+});
+
+test('only a timed high-importance cutoff adds caution in the last 15 minutes, then requires refresh', () => {
+  const snapshot = completeBrief();
+  snapshot.events = [
+    { title: 'Untimed', date: '2026-12-11', time: null, importance: 3 },
+    { title: 'Minor', startsAt: '2026-12-11T12:16:00Z', importance: 2 },
+  ];
+  const at = asOf => composeRiskWindowBrief({ brief: snapshot, calendar, asOf });
+  assert.equal(at('2026-12-11T12:14:59.999Z').decision.status, 'usable');
+  for (const time of ['2026-12-11T12:15:00Z', '2026-12-11T12:29:59.999Z']) {
+    const { decision, refresh } = at(time);
+    assert.equal(refresh.event.title, 'Fed press briefing');
+    assert.equal(decision.status, 'use_with_caution');
+    assert.deepEqual(decision.reasons, [{ code: 'event_soon', evidence: 'refresh.event' }]);
+  }
+  for (const time of ['2026-12-11T12:30:00Z', '2026-12-11T12:31:00Z']) {
+    const { decision } = at(time);
+    assert.equal(decision.status, 'refresh');
+    assert.equal(decision.freshness.minutesUntilRefresh, 0);
+    assert.deepEqual(decision.reasons, [{ code: 'event_reached', evidence: 'refresh.event' }]);
+  }
+});
+
+test('unknown snapshot time requires refresh with null minutes and retains coverage reasons', () => {
+  const { decision } = composeRiskWindowBrief({ brief: { coins: brief.data.coins.slice(1) }, asOf });
+  assert.equal(decision.status, 'refresh');
+  assert.deepEqual(decision.freshness, { snapshotAgeMinutes: null, minutesUntilRefresh: null });
+  assert.deepEqual(decision.reasons, [
+    { code: 'missing_coins', evidence: 'decision.coverage.missingCoins' },
+    { code: 'missing_fields', evidence: 'provenance.missingCoinFields' },
+    { code: 'snapshot_time_unknown', evidence: 'provenance.ageBasis' },
+  ]);
+});
+
+test('an absent or future source time uses the same retrieval clock as the refresh cutoff', () => {
+  for (const source of [undefined, '2026-12-11T12:01:00Z']) {
+    const { decision, provenance } = composeRiskWindowBrief({
+      brief: { ...completeBrief(), asOf: source }, asOf: '2026-12-11T12:04:00Z', fetchedAt: asOf,
+    });
+    assert.equal(provenance.ageBasis, 'fetchedAt');
+    assert.equal(decision.status, 'usable');
+    assert.deepEqual(decision.freshness, { snapshotAgeMinutes: 4, minutesUntilRefresh: 56 });
+  }
+});
+
+test('published decision cards match the fixture before and at the event with the same coverage gaps', () => {
+  const example = JSON.parse(readFileSync(new URL('../examples/risk-window-output.fixture.json', import.meta.url), 'utf8'));
+  const compose = time => composeRiskWindowBrief({ brief, asOf: time, fetchedAt: asOf });
+  assert.deepEqual(example.digest, compose(asOf));
+  const { asOf: cutoff, provenance, refresh, decision, rankings } = compose('2026-12-11T12:30:00Z');
+  assert.equal(decision.status, 'refresh');
+  assert.deepEqual(example.atEventBoundary, { asOf: cutoff, provenance, refresh, decision, rankings });
 });

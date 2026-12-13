@@ -9,6 +9,7 @@ import { decodePaymentSignatureHeader, encodePaymentRequiredHeader, encodePaymen
 import { generateText } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { askRiskWindow } from '../examples/ask-risk-window.js';
+import { quoteBrief } from '../examples/quote-brief.js';
 import { BASE_NETWORK, BASE_PAY_TO, BASE_USDC, RESOURCES } from '../src/catalog.js';
 import { blockchainIqTools } from '../src/index.js';
 
@@ -69,6 +70,45 @@ function modelResponse(content, reason) {
 
 const riskCall = modelResponse([{ type: 'tool-call', toolCallId: 'brief-question', toolName: 'riskWindow', input: '{}' }], 'tool-calls');
 const question = [{ role: 'user', content: 'Which coins moved the most?' }];
+
+test('the brief quote checks the exact cap with one unsigned GET and no payment', async () => {
+  const { calls, fetchImpl } = mockFetch(paymentRequired());
+  assert.deepEqual(await quoteBrief(fetchImpl), {
+    status: 'fits_under_cap', url: briefUrl, network: BASE_NETWORK, payTo: BASE_PAY_TO, asset: BASE_USDC.asset,
+    amountAtomic: '10000', capAtomic: '10000', payment: null,
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, briefUrl);
+  assert.equal(calls[0].method, 'GET');
+  assert.equal(calls[0].redirect, 'manual');
+  assert.deepEqual([...calls[0].headers], [['accept', 'application/json']]);
+});
+
+test('the unsigned quote applies seller, route and price guards without retrying', async () => {
+  for (const [response, code] of [
+    [paymentRequired({ ...offer, amount: '10001' }), 'PRICE_ABOVE_CAP'],
+    [paymentRequired({ ...offer, payTo: 'another-seller' }), 'PAYMENT_GUARD'],
+    [paymentRequired(offer, RESOURCES.economicCalendar.url), 'PAYMENT_GUARD'],
+  ]) {
+    const { calls, fetchImpl } = mockFetch(response);
+    await assert.rejects(quoteBrief(fetchImpl), { code });
+    assert.equal(calls.length, 1);
+  }
+});
+
+test('an unsigned quote never treats a redirect, free brief or unreadable 402 as permission to pay', async () => {
+  for (const [response, code] of [
+    [Response.redirect(briefUrl), 'REDIRECT_BLOCKED'],
+    [Response.json(briefData), 'NO_QUOTE'],
+    [new Response(null, { status: 402 }), 'INVALID_CHALLENGE'],
+    [new Response(null, { status: 402, headers: { 'PAYMENT-REQUIRED': 'not-a-challenge' } }), 'INVALID_CHALLENGE'],
+    [() => { throw new Error('Offline'); }, 'TRANSPORT_ERROR'],
+  ]) {
+    const { calls, fetchImpl } = mockFetch(response);
+    await assert.rejects(quoteBrief(fetchImpl), { code });
+    assert.equal(calls.length, 1);
+  }
+});
 
 test('Vercel AI SDK tools expose descriptions, strict empty Zod schemas and executors', () => {
   const tools = blockchainIqTools();
@@ -261,6 +301,26 @@ test('a direct tool cancelled before dispatch makes no request', async () => {
   const { marketBrief } = blockchainIqTools({ fetchImpl });
   await assert.rejects(marketBrief.execute({}, { abortSignal: AbortSignal.abort() }), { name: 'AbortError' });
   assert.equal(calls.length, 0);
+});
+
+test('a reused fixture updates the decision at event approach without another request or payment', async () => {
+  const { calls, fetchImpl } = mockFetch(Response.json(briefData));
+  let now = '2026-12-11T12:00:00Z';
+  const { riskWindow } = blockchainIqTools({ fetchImpl, maxSpendUsd: '0', riskWindow: { now: () => now } });
+  const first = await riskWindow.execute({});
+  now = '2026-12-11T12:20:00Z';
+  const repeat = await riskWindow.execute({});
+  assert.equal(calls.length, 1);
+  assert.equal(repeat.payment, null);
+  assert.equal(repeat.cache.status, 'reused');
+  assert.deepEqual(first.digest.decision.reasons.map(reason => reason.code), ['missing_fields']);
+  const { decision } = repeat.digest;
+  assert.equal(decision.status, 'use_with_caution');
+  assert.deepEqual(decision.freshness, { snapshotAgeMinutes: 21, minutesUntilRefresh: 10 });
+  assert.deepEqual(decision.reasons.map(reason => reason.code), ['missing_fields', 'event_soon']);
+  for (const { evidence } of decision.reasons) {
+    assert.ok(evidence.split('.').reduce((value, key) => value[key], repeat.digest));
+  }
 });
 
 test('the cached risk window shares the original tools’ client budget', async () => {
@@ -542,13 +602,22 @@ test('the paid CLI exits 2 for missing receipt, preserving stdout JSON', () => {
   const directory = mkdtempSync(join(tmpdir(), 'biq-paid-exit-test-'));
   try {
     for (const [kind, expected] of [['no', 2], ['yes', 0]]) {
-      const run = spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(preload), demo, 'paid'], {
-        cwd: directory, env: { BIQ_PRIVATE_KEY: 'fixture-wallet', TEST_RECEIPT: kind }, encoding: 'utf8', timeout: 10_000,
-      });
-      assert.ifError(run.error);
-      assert.equal(run.status, expected, run.stderr);
-      assert.deepEqual(JSON.parse(run.stdout).data, { fixture: 'brief' });
-      if (kind === 'no') assert.match(run.stderr, /MISSING_RECEIPT/);
+      const stdout = join(directory, 'stdout');
+      const stderr = join(directory, 'stderr');
+      const stdio = ['ignore', openSync(stdout, 'w'), openSync(stderr, 'w')];
+      try {
+        const run = spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(preload), demo, 'paid'], {
+          cwd: directory, env: { BIQ_PRIVATE_KEY: 'fixture-wallet', TEST_RECEIPT: kind }, stdio, timeout: 10_000,
+        });
+        assert.ifError(run.error);
+        const diagnostic = readFileSync(stderr, 'utf8');
+        assert.equal(run.status, expected, diagnostic);
+        assert.deepEqual(JSON.parse(readFileSync(stdout, 'utf8')).data, { fixture: 'brief' });
+        if (kind === 'no') assert.match(diagnostic, /MISSING_RECEIPT/);
+      } finally {
+        closeSync(stdio[1]);
+        closeSync(stdio[2]);
+      }
     }
   } finally {
     rmSync(directory, { recursive: true, force: true });
