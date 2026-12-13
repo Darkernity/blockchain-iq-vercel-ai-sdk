@@ -134,7 +134,7 @@ export function createRiskWindowTool({ fetchBrief, now = Date.now, store }) {
   }
 
   return tool({
-    description: `Call with {} for BTC, ETH, SOL and XRP movers, opposing 24h/30d trends, risk flags and the next high-importance event. Read digest.provenance for missing figures and digest.refresh for freshness. The tool reuses the brief until its event or age cutoff. A new brief may cost $${RESOURCES.marketBrief.priceUsd} in Base USDC at the catalog price, subject to the host budget.`,
+    description: `Call with {} for BTC, ETH, SOL and XRP movers, opposing 24h/30d trends, risk flags and the next high-importance event. Use digest.rankings for current leaders, ties and excluded symbols. Check digest.decision for coverage and freshness. The tool reuses the brief until its event or age cutoff. A new brief may cost $${RESOURCES.marketBrief.priceUsd} in Base USDC at the catalog price, subject to the host budget.`,
     inputSchema,
     async execute(input, { abortSignal } = {}) {
       inputSchema.parse(input);

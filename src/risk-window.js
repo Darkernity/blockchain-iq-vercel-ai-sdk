@@ -1,5 +1,7 @@
-const DAY_MS = 24 * 60 * 60 * 1_000;
-const MAX_BRIEF_AGE_MS = 60 * 60 * 1_000;
+const MINUTE_MS = 60_000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
+const MAX_BRIEF_AGE_MS = 60 * MINUTE_MS;
+const EVENT_CAUTION_MINUTES = 15;
 const MARKET_SYMBOLS = new Set(['BTC', 'ETH', 'SOL', 'XRP']);
 const DEFAULT_DISCLAIMER = 'Market data and analysis, not investment advice.';
 const EASTERN_OFFSET = new Intl.DateTimeFormat('en-US', {
@@ -66,11 +68,19 @@ function missingCoinFields(rows) {
   })).filter(row => row.fields.length).sort((a, b) => compareText(a.symbol, b.symbol));
 }
 
-function topMovers(rows, field) {
-  return rows.filter(row => row[field] !== undefined)
+function rankMoves(rows, field, refresh) {
+  const ordered = rows.filter(row => Number.isFinite(row[field]))
     .map(row => ({ symbol: row.symbol, changePct: row[field] }))
-    .sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct) || compareText(a.symbol, b.symbol))
-    .slice(0, 2);
+    .sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct) || compareText(a.symbol, b.symbol));
+  const measured = ordered.length;
+  const excluded = [...MARKET_SYMBOLS].filter(symbol => !ordered.some(row => row.symbol === symbol));
+  let action = excluded.length ? 'compare_subset' : 'compare_all';
+  if (measured < 2) action = 'withhold';
+  if (refresh.decision === 'refresh_warranted') action = 'refresh';
+  // The two-row snapshot stays available even when a current ranking is unjustified.
+  const leaders = action === 'refresh' || action === 'withhold' ? [] :
+    ordered.filter(row => Math.abs(row.changePct) === Math.abs(ordered[0].changePct));
+  return { movers: ordered.slice(0, 2), ranking: { action, measured, excluded, leaders } };
 }
 
 function trendDivergences(rows) {
@@ -186,29 +196,75 @@ function refreshDecision(events, snapshotMs, asOfMs) {
   };
 }
 
+// Advisory only. The cache still uses the exact cutoff in refreshDecision.
+function decisionCard(rows, incompleteRows, snapshotMs, asOfMs, refresh) {
+  const coverage = {
+    expectedCoins: MARKET_SYMBOLS.size,
+    presentCoins: rows.length,
+    completeRows: rows.length - incompleteRows.length,
+    missingFields: incompleteRows.reduce((sum, row) => sum + row.fields.length, 0),
+    missingCoins: [...MARKET_SYMBOLS].filter(symbol => !rows.some(row => row.symbol === symbol)),
+  };
+  const freshness = {
+    snapshotAgeMinutes: Number.isFinite(snapshotMs) ? Math.floor((asOfMs - snapshotMs) / MINUTE_MS) : null,
+    minutesUntilRefresh: refresh.refreshAt === null ? null :
+      Math.ceil(Math.max(0, Date.parse(refresh.refreshAt) - asOfMs) / MINUTE_MS),
+  };
+
+  const reasons = [];
+  if (coverage.missingCoins.length) reasons.push({ code: 'missing_coins', evidence: 'decision.coverage.missingCoins' });
+  if (coverage.missingFields) reasons.push({ code: 'missing_fields', evidence: 'provenance.missingCoinFields' });
+
+  const due = refresh.decision === 'refresh_warranted';
+  if (refresh.reason === 'snapshot_time_unknown') {
+    reasons.push({ code: 'snapshot_time_unknown', evidence: 'provenance.ageBasis' });
+  } else if (refresh.event && (due || freshness.minutesUntilRefresh <= EVENT_CAUTION_MINUTES)) {
+    reasons.push({ code: due ? 'event_reached' : 'event_soon', evidence: 'refresh.event' });
+  } else if (due) {
+    reasons.push({ code: 'max_age_reached', evidence: 'decision.freshness.snapshotAgeMinutes' });
+  }
+
+  const status = due ? 'refresh' : reasons.length ? 'use_with_caution' : 'usable';
+  if (status === 'usable') {
+    reasons.push({ code: 'complete_coverage', evidence: 'decision.coverage' },
+      { code: 'within_window', evidence: 'decision.freshness' });
+  }
+  return { status, coverage, freshness, reasons };
+}
+
 function signedPercent(value) {
   return `${value > 0 ? '+' : ''}${value}%`;
 }
 
-function watchList(movers, divergences, events, riskFlags) {
+function rankingNote(window, { measured, excluded, leaders }) {
+  const scope = `${measured}/${MARKET_SYMBOLS.size} coins`;
+  const missing = excluded.length ? ` Missing ${excluded.join(', ')}.` : '';
+  if (!leaders.length) return `Cannot rank ${window} moves with data for ${scope}.${missing}`;
+  const moves = leaders.map(row => `${row.symbol} ${signedPercent(row.changePct)}`).join(', ');
+  const label = leaders.length > 1 ? `moves among ${scope} (tie)` : `move among ${scope}`;
+  return `Largest ${window} ${label}: ${moves}.${missing}`;
+}
+
+function watchList(rankings, divergences, events, riskFlags) {
   const notes = [];
-  for (const window of ['24h', '7d']) {
-    const leading = movers[window][0];
-    if (leading) notes.push(`${leading.symbol} had the largest ${window} move (${signedPercent(leading.changePct)}).`);
+  const stale = rankings['24h'].action === 'refresh';
+  if (stale) {
+    notes.push('Refresh the brief before citing current movers or trend divergences.');
+  } else {
+    for (const window of ['24h', '7d']) notes.push(rankingNote(window, rankings[window]));
   }
   const divergence = divergences[0];
-  if (divergence) {
+  if (!stale && divergence) {
     const { symbol, change24hPct, change30dPct } = divergence;
     notes.push(`${symbol}'s 24h move (${signedPercent(change24hPct)}) runs opposite its 30d move (${signedPercent(change30dPct)}).`);
   }
   const next = events.next48h[0] ?? events.laterThisWeek[0];
   if (next) notes.push(`Watch the scheduled ${next.title} event (${next.at}${next.time === null ? ' ET, time unspecified' : ''}).`);
   if (riskFlags.length) notes.push(`The Blockchain IQ risk flags include “${riskFlags[0]}”`);
-  if (!notes.length) notes.push('The supplied data has no usable market moves, high-importance events in the window, or risk flags.');
   return notes;
 }
 
-/** Compose a risk window and refresh decision from a cached brief and an explicit clock. */
+/** Compose a risk window, refresh cutoff and usability decision from a brief and an explicit clock. */
 export function composeRiskWindowBrief({ brief, calendar, asOf, fetchedAt }) {
   const asOfMs = timestampMs(asOf);
   if (!Number.isFinite(asOfMs)) throw new TypeError('asOf must be a valid ISO timestamp or Date.');
@@ -222,7 +278,6 @@ export function composeRiskWindowBrief({ brief, calendar, asOf, fetchedAt }) {
   const sourceMs = timestampMs(briefData?.asOf);
   const useSourceTime = sourceMs <= (Number.isFinite(fetchedMs) ? fetchedMs : asOfMs);
   const rows = marketRows(briefData);
-  const movers = { '24h': topMovers(rows, 'change24hPct'), '7d': topMovers(rows, 'change7dPct') };
   const divergences = trendDivergences(rows);
   const briefFeed = eventFeed(briefData);
   const calendarFeed = Array.isArray(calendarData) ? calendarData : eventFeed(calendarData);
@@ -243,8 +298,14 @@ export function composeRiskWindowBrief({ brief, calendar, asOf, fetchedAt }) {
     ageBasis: useSourceTime ? 'sourceAsOf' : Number.isFinite(fetchedMs) ? 'fetchedAt' : null,
     missingCoinFields: missingCoinFields(rows),
   };
-  const refresh = refreshDecision(scheduled, useSourceTime ? sourceMs : fetchedMs, asOfMs);
+  const snapshotMs = useSourceTime ? sourceMs : fetchedMs;
+  const refresh = refreshDecision(scheduled, snapshotMs, asOfMs);
+  const decision = decisionCard(rows, provenance.missingCoinFields, snapshotMs, asOfMs, refresh);
+  const daily = rankMoves(rows, 'change24hPct', refresh);
+  const weekly = rankMoves(rows, 'change7dPct', refresh);
+  const movers = { '24h': daily.movers, '7d': weekly.movers };
+  const rankings = { '24h': daily.ranking, '7d': weekly.ranking };
 
-  return { asOf: new Date(asOfMs).toISOString(), provenance, refresh, movers, divergences, events, riskFlags,
-    whatToWatch: watchList(movers, divergences, events, riskFlags), disclaimer };
+  return { asOf: new Date(asOfMs).toISOString(), provenance, refresh, decision, movers, rankings, divergences, events, riskFlags,
+    whatToWatch: watchList(rankings, divergences, events, riskFlags), disclaimer };
 }
