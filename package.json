@@ -1,27 +1,18 @@
 {
-  "name": "biq-vercel-ai-sdk",
+  "name": "biq-right-call-vercel",
   "version": "1.0.0",
-  "description": "Blockchain IQ market data and deterministic risk windows for the Vercel AI SDK.",
+  "license": "MIT",
   "type": "module",
-  "exports": "./src/index.js",
+  "private": true,
   "engines": {
-    "node": ">=22"
+    "node": ">=20.0.0"
   },
   "scripts": {
-    "judge": "npm run demo:agent && npm test -- --test-reporter=spec && npm run scan:secrets",
-    "test": "node --test",
-    "demo:agent": "node examples/agent-demo.js",
-    "demo:free": "node examples/demo.js free",
-    "demo:quote": "node examples/quote-brief.js",
-    "demo:paid": "node examples/demo.js paid",
-    "scan:secrets": "node scripts/scan-secrets.js"
-  },
-  "license": "MIT",
-  "dependencies": {
-    "@x402/core": "2.34.0",
-    "@x402/evm": "2.34.0",
-    "ai": "7.1.4",
-    "viem": "2.58.13",
-    "zod": "4.6.7"
+    "test": "node --test-reporter=spec test/run.mjs",
+    "demo": "node cli.mjs --capture",
+    "setup": "npm ci --prefix native --ignore-scripts --no-audit --no-fund && node native/check.mjs",
+    "live": "node cli.mjs --json",
+    "accuracy": "node test/accuracy.mjs",
+    "scan": "node test/scan.mjs"
   }
 }

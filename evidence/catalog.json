@@ -1,0 +1,493 @@
+{
+  "evidence": {
+    "source": "https://www.blockchainiq.co/api/x402/v1",
+    "retrievedUTC": "2026-12-15",
+    "transport": "Web reader via BIQ contest catalog link, marked crawled today. Projected fields, no HTTP headers."
+  },
+  "x402Version": 2,
+  "paymentRails": [
+    {
+      "network": "eip155:8453",
+      "networkName": "base",
+      "asset": "USDC",
+      "payTo": "0x617dA9383fbA67e86137BC4924b8b7E400fB7C9e"
+    },
+    {
+      "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+      "networkName": "solana",
+      "asset": "USDC",
+      "assetAddress": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "payTo": "HJF8qQWbgwHM3yzVSnsGDupTaZ2mfpjwwyzUfgqwvZUu"
+    },
+    {
+      "network": "eip155:137",
+      "networkName": "polygon",
+      "asset": "USDC",
+      "assetAddress": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+      "payTo": "0x617dA9383fbA67e86137BC4924b8b7E400fB7C9e"
+    }
+  ],
+  "priceClasses": {
+    "P2": "$0.02",
+    "P3": "$0.01",
+    "P4": "$0.25",
+    "P5": "$0.05",
+    "P6": "$0.03",
+    "P7": "$0.10",
+    "P8": "$0.50",
+    "P9": "$2.00",
+    "P10": "$0.15",
+    "P11": "$15.00",
+    "P12": "$19.00",
+    "P13": "$49.00",
+    "P14": "$99.00",
+    "P15": "$25.00",
+    "P16": "$250.00",
+    "P17": "$490.00",
+    "P18": "$990.00",
+    "P19": "$29.00"
+  },
+  "data": [
+    {
+      "id": "catalog",
+      "method": "GET",
+      "path": "/api/x402/v1",
+      "priceClass": "free",
+      "price": "free"
+    },
+    {
+      "id": "sample",
+      "method": "GET",
+      "path": "/api/x402/v1/sample",
+      "priceClass": "free",
+      "price": "free"
+    },
+    {
+      "id": "free-dashboards",
+      "method": "GET",
+      "path": "/api/x402/v1/free/dashboards",
+      "priceClass": "free",
+      "price": "free"
+    },
+    {
+      "id": "free-dashboard",
+      "method": "GET",
+      "path": "/api/x402/v1/free/dashboards/{slug}",
+      "priceClass": "free",
+      "price": "free"
+    },
+    {
+      "id": "macro",
+      "method": "GET",
+      "path": "/api/x402/v1/macro",
+      "priceClass": "P5",
+      "price": "$0.05"
+    },
+    {
+      "id": "calendar",
+      "method": "GET",
+      "path": "/api/x402/v1/calendar",
+      "priceClass": "P6",
+      "price": "$0.03"
+    },
+    {
+      "id": "indices",
+      "method": "GET",
+      "path": "/api/x402/v1/indices",
+      "priceClass": "P6",
+      "price": "$0.03"
+    },
+    {
+      "id": "dashboard",
+      "method": "GET",
+      "path": "/api/x402/v1/dashboards/{slug}",
+      "priceClass": "P4",
+      "price": "$0.25"
+    },
+    {
+      "id": "dashboard-panel",
+      "method": "GET",
+      "path": "/api/x402/v1/dashboards/{slug}/{panel}",
+      "priceClass": "P6",
+      "price": "$0.03"
+    },
+    {
+      "id": "dashboard-section",
+      "method": "GET",
+      "path": "/api/x402/v1/sections/{section}",
+      "priceClass": "P8",
+      "price": "$0.50"
+    },
+    {
+      "id": "brief",
+      "method": "GET",
+      "path": "/api/x402/v1/brief",
+      "priceClass": "P3",
+      "price": "$0.01"
+    },
+    {
+      "id": "brief-pro",
+      "method": "GET",
+      "path": "/api/x402/v1/brief-pro",
+      "priceClass": "P8",
+      "price": "$0.50"
+    },
+    {
+      "id": "event-risk",
+      "method": "GET",
+      "path": "/api/x402/v1/event-risk",
+      "priceClass": "P5",
+      "price": "$0.05"
+    },
+    {
+      "id": "network",
+      "method": "GET",
+      "path": "/api/x402/v1/network/{chain}",
+      "priceClass": "P6",
+      "price": "$0.03"
+    },
+    {
+      "id": "networks",
+      "method": "GET",
+      "path": "/api/x402/v1/networks",
+      "priceClass": "P7",
+      "price": "$0.10"
+    },
+    {
+      "id": "oracle-price",
+      "method": "GET",
+      "path": "/api/x402/v1/oracle/price/{symbol}",
+      "priceClass": "P6",
+      "price": "$0.03"
+    },
+    {
+      "id": "oracle-keys",
+      "method": "GET",
+      "path": "/api/x402/v1/oracle/keys",
+      "priceClass": "free",
+      "price": "free"
+    },
+    {
+      "id": "oracle-log",
+      "method": "GET",
+      "path": "/api/x402/v1/oracle/log/{day}",
+      "priceClass": "free",
+      "price": "free"
+    },
+    {
+      "id": "stablecoins",
+      "method": "GET",
+      "path": "/api/x402/v1/stablecoins",
+      "priceClass": "P2",
+      "price": "$0.02"
+    },
+    {
+      "id": "stablecoin-events",
+      "method": "GET",
+      "path": "/api/x402/v1/stablecoins/events",
+      "priceClass": "P2",
+      "price": "$0.02"
+    },
+    {
+      "id": "stablecoin-history",
+      "method": "GET",
+      "path": "/api/x402/v1/stablecoins/history",
+      "priceClass": "P2",
+      "price": "$0.02"
+    },
+    {
+      "id": "market-cap",
+      "method": "GET",
+      "path": "/api/x402/v1/market-cap",
+      "priceClass": "P2",
+      "price": "$0.02"
+    },
+    {
+      "id": "x402-market",
+      "method": "GET",
+      "path": "/api/x402/v1/x402-market",
+      "priceClass": "P2",
+      "price": "$0.02"
+    },
+    {
+      "id": "x402-seller-history",
+      "method": "GET",
+      "path": "/api/x402/v1/x402-seller-history",
+      "priceClass": "P5",
+      "price": "$0.05"
+    },
+    {
+      "id": "cardano",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano",
+      "priceClass": "P6",
+      "price": "$0.03"
+    },
+    {
+      "id": "cardano-epochs",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/epochs",
+      "priceClass": "P6",
+      "price": "$0.03"
+    },
+    {
+      "id": "cardano-daily-30",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/daily/30",
+      "priceClass": "P5",
+      "price": "$0.05"
+    },
+    {
+      "id": "cardano-daily-60",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/daily/60",
+      "priceClass": "P7",
+      "price": "$0.10"
+    },
+    {
+      "id": "cardano-daily-90",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/daily/90",
+      "priceClass": "P10",
+      "price": "$0.15"
+    },
+    {
+      "id": "cardano-daily-365",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/daily/365",
+      "priceClass": "P8",
+      "price": "$0.50"
+    },
+    {
+      "id": "cardano-history",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/history",
+      "priceClass": "P11",
+      "price": "$15.00"
+    },
+    {
+      "id": "cardano-file-governance-votes",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/files/governance-votes",
+      "priceClass": "P12",
+      "price": "$19.00"
+    },
+    {
+      "id": "cardano-file-token-mints",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/files/token-mints",
+      "priceClass": "P12",
+      "price": "$19.00"
+    },
+    {
+      "id": "cardano-file-certificates",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/files/certificates",
+      "priceClass": "P12",
+      "price": "$19.00"
+    },
+    {
+      "id": "cardano-bundle",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/bundle",
+      "priceClass": "P13",
+      "price": "$49.00"
+    },
+    {
+      "id": "cardano-extract",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/extract",
+      "priceClass": "P14",
+      "price": "$99.00"
+    },
+    {
+      "id": "pass-core-30-day",
+      "method": "GET",
+      "path": "/api/x402/v1/pass/core-30-day",
+      "priceClass": "P15",
+      "price": "$25.00"
+    },
+    {
+      "id": "pass-analyst-30-day",
+      "method": "GET",
+      "path": "/api/x402/v1/pass/analyst-30-day",
+      "priceClass": "P13",
+      "price": "$49.00"
+    },
+    {
+      "id": "pass-core-annual",
+      "method": "GET",
+      "path": "/api/x402/v1/pass/core-annual",
+      "priceClass": "P16",
+      "price": "$250.00"
+    },
+    {
+      "id": "pass-analyst-annual",
+      "method": "GET",
+      "path": "/api/x402/v1/pass/analyst-annual",
+      "priceClass": "P17",
+      "price": "$490.00"
+    },
+    {
+      "id": "pass-data-pro-30-day",
+      "method": "GET",
+      "path": "/api/x402/v1/pass/data-pro-30-day",
+      "priceClass": "P14",
+      "price": "$99.00"
+    },
+    {
+      "id": "pass-data-pro-annual",
+      "method": "GET",
+      "path": "/api/x402/v1/pass/data-pro-annual",
+      "priceClass": "P18",
+      "price": "$990.00"
+    },
+    {
+      "id": "agent-ops-pack",
+      "method": "GET",
+      "path": "/api/x402/v1/agent-ops-pack",
+      "priceClass": "P19",
+      "price": "$29.00"
+    },
+    {
+      "id": "cardano-certificates",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/certificates",
+      "priceClass": "P6",
+      "price": "$0.03"
+    },
+    {
+      "id": "cardano-token-mints",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/token-mints",
+      "priceClass": "P6",
+      "price": "$0.03"
+    },
+    {
+      "id": "cardano-governance-proposals",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/governance/proposals",
+      "priceClass": "P5",
+      "price": "$0.05"
+    },
+    {
+      "id": "cardano-governance-votes",
+      "method": "GET",
+      "path": "/api/x402/v1/cardano/governance/votes",
+      "priceClass": "P5",
+      "price": "$0.05"
+    },
+    {
+      "id": "analyst-pack",
+      "method": "GET",
+      "path": "/api/x402/v1/analyst-pack",
+      "priceClass": "P9",
+      "price": "$2.00"
+    },
+    {
+      "id": "reports-index",
+      "method": "GET",
+      "path": "/api/x402/v1/reports",
+      "priceClass": "free",
+      "price": "free"
+    },
+    {
+      "id": "reports-digest",
+      "method": "GET",
+      "path": "/api/x402/v1/reports/digest",
+      "priceClass": "P8",
+      "price": "$0.50"
+    },
+    {
+      "id": "report-ripple-review",
+      "method": "GET",
+      "path": "/api/x402/v1/reports/the-ripple-review",
+      "priceClass": "P7",
+      "price": "$0.10"
+    },
+    {
+      "id": "report-liquidation-levels",
+      "method": "GET",
+      "path": "/api/x402/v1/reports/liquidation-levels",
+      "priceClass": "P7",
+      "price": "$0.10"
+    },
+    {
+      "id": "research-index",
+      "method": "GET",
+      "path": "/api/x402/v1/research",
+      "priceClass": "free",
+      "price": "free"
+    },
+    {
+      "id": "research-digest",
+      "method": "GET",
+      "path": "/api/x402/v1/research/digest",
+      "priceClass": "P8",
+      "price": "$0.50"
+    },
+    {
+      "id": "research",
+      "method": "GET",
+      "path": "/api/x402/v1/research/{coin}",
+      "priceClass": "P5",
+      "price": "$0.05"
+    },
+    {
+      "id": "dispatch-index",
+      "method": "GET",
+      "path": "/api/x402/v1/dispatch",
+      "priceClass": "free",
+      "price": "free"
+    },
+    {
+      "id": "dispatch-bis-review",
+      "method": "GET",
+      "path": "/api/x402/v1/dispatch/bis-digital-money-research-review",
+      "priceClass": "P2",
+      "price": "$0.02"
+    },
+    {
+      "id": "dispatch-charter-race",
+      "method": "GET",
+      "path": "/api/x402/v1/dispatch/occ-bank-charter-race",
+      "priceClass": "P2",
+      "price": "$0.02"
+    },
+    {
+      "id": "dispatch-sec-v-ripple",
+      "method": "GET",
+      "path": "/api/x402/v1/dispatch/sec-v-ripple",
+      "priceClass": "P2",
+      "price": "$0.02"
+    },
+    {
+      "id": "dispatch-governance",
+      "method": "GET",
+      "path": "/api/x402/v1/dispatch/blockchain-governance-models",
+      "priceClass": "P2",
+      "price": "$0.02"
+    },
+    {
+      "id": "dispatch-ondo-blackrock",
+      "method": "GET",
+      "path": "/api/x402/v1/dispatch/ondo-blackrock-intelligent-portfolios",
+      "priceClass": "P2",
+      "price": "$0.02"
+    },
+    {
+      "id": "dispatch-x402-market",
+      "method": "GET",
+      "path": "/api/x402/v1/dispatch/x402-market-november-2026",
+      "priceClass": "P2",
+      "price": "$0.02"
+    },
+    {
+      "id": "glossary",
+      "method": "GET",
+      "path": "/api/x402/v1/glossary",
+      "priceClass": "P5",
+      "price": "$0.05"
+    }
+  ]
+}

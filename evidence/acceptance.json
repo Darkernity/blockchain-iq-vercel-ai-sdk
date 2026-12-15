@@ -1,0 +1,83 @@
+{
+  "startedUTC": "2026-12-15T11:09:12+00:00",
+  "node": "v20.19.2",
+  "npm": "9.2.0",
+  "environment": "Linux, fresh standalone copy, empty HOME and npm cache. No wallet variables.",
+  "coreInstallMs": 470.2,
+  "coreDependencies": 0,
+  "nativeDirectDependencies": 5,
+  "npmTestWallMs": 847.0,
+  "tests": 64,
+  "pass": 64,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "duration_ms": 188.585864,
+  "benchmark": {
+    "correct": 38,
+    "incorrect": 0,
+    "total": 38,
+    "wrong": []
+  },
+  "replayCommand": "node cli.mjs --capture --recipe events --json",
+  "processMs": [
+    174.0,
+    171.8,
+    170.9,
+    170.0,
+    167.4
+  ],
+  "medianReplayMs": 170.9,
+  "secretScan": {
+    "files": 38,
+    "findings": 0,
+    "locations": []
+  },
+  "desk": "Static DOM harness ran the inline script and tested all 10 task buttons, caps and expiry.",
+  "nativeLock": {
+    "file": "native/package-lock.json",
+    "node": ">=20.0.0",
+    "packages": 27,
+    "manifestSync": true,
+    "npmLsPackageLockOnly": "passed",
+    "offlineCiDryRun": "passed",
+    "nativeCiInstalledThisRun": false
+  },
+  "liveProbe": {
+    "file": "live-probe.json",
+    "source": "Independent research machine, Node v20.19.2, 2026-12-15",
+    "observedAt": "2026-12-15T09:51:09.096Z",
+    "status": "MATCHED_402",
+    "resources": 63,
+    "freeCount": 9,
+    "selected": {
+      "id": "brief",
+      "atomic": "10000",
+      "url": "https://www.blockchainiq.co/api/x402/v1/brief",
+      "usdc": "0.01"
+    },
+    "capAtomic": "10000",
+    "spentAtomic": "0",
+    "network": "eip155:8453"
+  },
+  "nativeInstall": {
+    "source": "Independent research machine report, Node v20.19.2, 2026-12-15, original install before switching setup to npm ci.",
+    "packages": 27,
+    "installSeconds": 8,
+    "totalSeconds": 9.424,
+    "check": "AI SDK dispatched a catalog quote offline and executed a tool call with a mock model."
+  },
+  "payment": {
+    "executed": false,
+    "spentAtomic": "0",
+    "transaction": null
+  },
+  "history": {
+    "beforeRepair": true,
+    "sandboxNode": "v22.24.0",
+    "passed": 62,
+    "quoteFailure": "history/direct-live-output.json",
+    "nativeInstallError": "EAI_AGAIN"
+  }
+}

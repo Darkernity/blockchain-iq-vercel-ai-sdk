@@ -1,0 +1,26 @@
+{
+  "evidence": {
+    "source": "https://www.blockchainiq.co/api/x402/v1/sample",
+    "retrievedUTC": "2026-12-15",
+    "transport": "Web reader marked crawled yesterday. Numeric fields and units only.",
+    "credit": "AWS Public Blockchain Data (Bitcoin) aggregated by Blockchain IQ"
+  },
+  "source": "Blockchain IQ",
+  "data": {
+    "chain": "btc",
+    "asOf": "2026-12-12",
+    "refreshedAt": "2026-12-14T00:05:58.554Z",
+    "transactions": {
+      "value": 744590,
+      "unit": "count"
+    },
+    "activeAddresses": {
+      "value": 625628,
+      "unit": "count"
+    },
+    "fees": {
+      "value": 2.91304391,
+      "unit": "BTC"
+    }
+  }
+}

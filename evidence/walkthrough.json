@@ -1,0 +1,208 @@
+{
+  "mode": "Offline walkthrough. Clock frozen at catalog review. No payment, key or HTTP request.",
+  "spentAtomic": "0",
+  "quote": {
+    "slot": "Vercel AI SDK",
+    "transport": "Unsigned catalog input via stdin",
+    "catalogSHA256": "0996518919292226d4156ac8a1419b6c13d0e13e2f126bee65f3a8af871972a9",
+    "evidence": {
+      "source": "https://www.blockchainiq.co/api/x402/v1",
+      "retrievedUTC": "2026-12-15",
+      "transport": "Web reader via BIQ contest catalog link, marked crawled today. Projected fields, no HTTP headers."
+    },
+    "executableQuote": false,
+    "status": "QUOTE",
+    "task": {
+      "id": "events",
+      "days": 7,
+      "minImportance": 1
+    },
+    "useWhen": "Find dated events and official sources over 1–90 days.",
+    "skipWhen": "A server-computed risk count or a price check.",
+    "selected": {
+      "id": "calendar",
+      "atomic": "30000",
+      "url": "https://www.blockchainiq.co/api/x402/v1/calendar",
+      "usdc": "0.03"
+    },
+    "capAtomic": "50000",
+    "why": "Filter the sourced calendar locally. No need to pay for a server-side window.",
+    "comparison": "Reviewed candidates only. Premium is a quoted difference, never realized savings.",
+    "declined": [
+      {
+        "id": "event-risk",
+        "atomic": "50000",
+        "why": "Local filtering gives the requested dates and sources.",
+        "premiumAtomic": "20000"
+      },
+      {
+        "id": "brief",
+        "atomic": "10000",
+        "why": "Only 48 hours, without official source links.",
+        "premiumAtomic": "0"
+      },
+      {
+        "id": "brief-pro",
+        "atomic": "500000",
+        "why": "Adds scores and macro context the task does not require.",
+        "premiumAtomic": "470000"
+      }
+    ],
+    "freeOption": {
+      "url": "https://www.blockchainiq.co/api/x402/v1/free/dashboards",
+      "note": "Free dashboards show context, without a complete release schedule."
+    },
+    "source": "https://www.blockchainiq.co/api/x402/v1",
+    "resources": 63,
+    "freeCount": 9,
+    "payment": {
+      "name": "Base",
+      "network": "eip155:8453",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "payTo": "0x617dA9383fbA67e86137BC4924b8b7E400fB7C9e",
+      "explorer": "https://basescan.org/tx/"
+    },
+    "observedAt": "2026-12-15T09:35:36.561Z",
+    "quoteExpiresAt": "2026-12-15T09:36:36.561Z",
+    "dataTtlSeconds": 1800,
+    "spentAtomic": "0",
+    "tool": "biq_events"
+  },
+  "freeSample": {
+    "evidence": {
+      "source": "https://www.blockchainiq.co/api/x402/v1/sample",
+      "retrievedUTC": "2026-12-15",
+      "transport": "Web reader marked crawled yesterday. Numeric fields and units only.",
+      "credit": "AWS Public Blockchain Data (Bitcoin) aggregated by Blockchain IQ"
+    },
+    "card": {
+      "task": {
+        "id": "sample"
+      },
+      "source": "https://www.blockchainiq.co/api/x402/v1/sample",
+      "attribution": "Blockchain IQ · Data for research, not investment advice.",
+      "receivedAt": "2026-12-15T09:35:36.561Z",
+      "checkedAt": "2026-12-15T09:35:36.561Z",
+      "spentAtomic": "0",
+      "receipt": null,
+      "data": {
+        "transactions": {
+          "value": 744590,
+          "unit": "count"
+        },
+        "activeAddresses": {
+          "value": 625628,
+          "unit": "count"
+        },
+        "fees": {
+          "value": 2.91304391,
+          "unit": "BTC"
+        }
+      },
+      "basis": "End of sampled BTC day UTC",
+      "asOf": "2026-12-12T23:59:59.999Z",
+      "expiresAt": "2026-12-15T23:59:59.999Z",
+      "next": "Validate units in your parser. No need for a paid test.",
+      "status": "READY",
+      "usable": true
+    }
+  },
+  "simulationOnly": {
+    "before": {
+      "task": {
+        "id": "events",
+        "days": 7,
+        "minImportance": 1
+      },
+      "source": "https://www.blockchainiq.co/api/x402/v1/calendar",
+      "attribution": "Blockchain IQ · Data for research, not investment advice.",
+      "receivedAt": "2026-12-15T09:35:36.561Z",
+      "checkedAt": "2026-12-15T09:35:36.561Z",
+      "spentAtomic": "30000",
+      "receipt": {
+        "status": "SIMULATION_ONLY",
+        "spentAtomic": "30000"
+      },
+      "data": {
+        "throughExclusive": "2026-12-22T05:00:00.000Z",
+        "byEasternDay": {
+          "2026-12-15": 1
+        },
+        "unknownHigh": 0,
+        "scheduledHighFreeUntil": "2026-12-15T09:37:36.561Z",
+        "events": [
+          {
+            "title": "Illustrative release",
+            "importance": 3,
+            "at": "2026-12-15T09:37:36.561Z",
+            "firm": true,
+            "source": "Demo",
+            "url": "https://example.org/release"
+          }
+        ],
+        "nextHigh": {
+          "title": "Illustrative release",
+          "importance": 3,
+          "at": "2026-12-15T09:37:36.561Z",
+          "firm": true,
+          "source": "Demo",
+          "url": "https://example.org/release"
+        }
+      },
+      "basis": "HTTP Date for schedule retrieval, not the time each release was edited",
+      "asOf": "2026-12-15T09:35:36.561Z",
+      "expiresAt": "2026-12-15T09:37:36.561Z",
+      "next": "Recheck at the first high-importance release.",
+      "status": "REVIEW",
+      "usable": true
+    },
+    "atCutoff": {
+      "task": {
+        "id": "events",
+        "days": 7,
+        "minImportance": 1
+      },
+      "source": "https://www.blockchainiq.co/api/x402/v1/calendar",
+      "attribution": "Blockchain IQ · Data for research, not investment advice.",
+      "receivedAt": "2026-12-15T09:35:36.561Z",
+      "checkedAt": "2026-12-15T09:37:36.561Z",
+      "spentAtomic": "30000",
+      "receipt": {
+        "status": "SIMULATION_ONLY",
+        "spentAtomic": "30000"
+      },
+      "data": {
+        "throughExclusive": "2026-12-22T05:00:00.000Z",
+        "byEasternDay": {
+          "2026-12-15": 1
+        },
+        "unknownHigh": 0,
+        "scheduledHighFreeUntil": "2026-12-15T09:37:36.561Z",
+        "events": [
+          {
+            "title": "Illustrative release",
+            "importance": 3,
+            "at": "2026-12-15T09:37:36.561Z",
+            "firm": true,
+            "source": "Demo",
+            "url": "https://example.org/release"
+          }
+        ],
+        "nextHigh": {
+          "title": "Illustrative release",
+          "importance": 3,
+          "at": "2026-12-15T09:37:36.561Z",
+          "firm": true,
+          "source": "Demo",
+          "url": "https://example.org/release"
+        }
+      },
+      "basis": "HTTP Date for schedule retrieval, not the time each release was edited",
+      "asOf": "2026-12-15T09:35:36.561Z",
+      "expiresAt": "2026-12-15T09:37:36.561Z",
+      "next": "Discard for decisions. No automatic repurchase.",
+      "status": "EXPIRED",
+      "usable": false
+    }
+  }
+}

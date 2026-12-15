@@ -1,0 +1,123 @@
+{
+  "startedUTC": "2026-12-15T13:07:10+00:00",
+  "environment": "Linux. Each run used a new standalone copy with empty HOME and npm cache. Offline, no wallet variables.",
+  "coreDependencies": 0,
+  "nativeDirectDependencies": 5,
+  "coreInstallCommand": "npm ci --ignore-scripts --no-audit --no-fund --offline",
+  "testCommand": "npm test",
+  "testOutput": "fetch-tests.txt",
+  "runs": [
+    {
+      "node": "v20.19.2",
+      "npm": "9.2.0",
+      "coreInstallMs": 460.8,
+      "npmTestWallMs": 1112.0,
+      "tests": 93,
+      "pass": 93,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 487.643718,
+      "previousCasesVerified": 82,
+      "nativeLockOfflineDryRun": true
+    },
+    {
+      "node": "v22.24.0",
+      "npm": "10.9.9",
+      "coreInstallMs": 324.9,
+      "npmTestWallMs": 523.9,
+      "tests": 93,
+      "pass": 93,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 329.484052,
+      "previousCasesVerified": 82,
+      "nativeLockOfflineDryRun": true
+    }
+  ],
+  "replayCommand": "node cli.mjs --capture --recipe events --json",
+  "offlineTransport": "Mocked fetch plus built-in Node fetch with an in-memory dispatcher. Manual CONNECT and TLS fixtures use temporary certificates.",
+  "additionalOfflineProxyCheck": {
+    "slot": "vercel",
+    "node": "v22.24.0",
+    "proxy": "offline HTTP CONNECT over in-memory streams",
+    "authenticated": true,
+    "challenge": "MATCHED_402",
+    "decodedBytes": 128264,
+    "gzipBytes": 92277,
+    "connects": [
+      "www.blockchainiq.co:443",
+      "www.blockchainiq.co:443"
+    ],
+    "requests": [
+      {
+        "host": "www.blockchainiq.co",
+        "method": "GET",
+        "path": "/api/x402/v1",
+        "marker": false
+      },
+      {
+        "host": "www.blockchainiq.co",
+        "method": "GET",
+        "path": "/api/x402/v1/brief",
+        "marker": false
+      },
+      {
+        "host": "www.blockchainiq.co",
+        "method": "GET",
+        "path": "/api/x402/v1",
+        "marker": false
+      },
+      {
+        "host": "www.blockchainiq.co",
+        "method": "GET",
+        "path": "/307",
+        "marker": true
+      },
+      {
+        "host": "www.blockchainiq.co",
+        "method": "GET",
+        "path": "/421",
+        "marker": true
+      }
+    ],
+    "untrustedCertificateCheck": {
+      "slot": "vercel",
+      "untrustedTestCert": true,
+      "status": "BLOCKED",
+      "code": "PROXY_CONNECT_FAILED",
+      "authenticatedConnects": 1,
+      "originRequests": 0
+    }
+  },
+  "liveProxyVerified": false,
+  "liveDirectProbeExecuted": false,
+  "payment": {
+    "executed": false,
+    "spentAtomic": "0",
+    "transaction": null
+  },
+  "benchmark": {
+    "correct": 38,
+    "incorrect": 0,
+    "total": 38,
+    "wrong": []
+  },
+  "coreInstallMs": 460.8,
+  "processMs": [
+    172.9,
+    175.9,
+    174.5,
+    172.4,
+    193.0
+  ],
+  "medianReplayMs": 174.5,
+  "secretScan": {
+    "files": 46,
+    "findings": 0,
+    "locations": []
+  }
+}

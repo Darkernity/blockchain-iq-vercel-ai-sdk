@@ -1,0 +1,59 @@
+{
+  "slot": "Vercel AI SDK",
+  "transport": "BIQ HTTPS",
+  "status": "MATCHED_402",
+  "task": {
+    "id": "open"
+  },
+  "useWhen": "Check majors, flags and the next 48h before the open.",
+  "skipWhen": "A sourced multi-day schedule or token thesis.",
+  "selected": {
+    "id": "brief",
+    "atomic": "10000",
+    "url": "https://www.blockchainiq.co/api/x402/v1/brief",
+    "usdc": "0.01"
+  },
+  "capAtomic": "10000",
+  "why": "One brief already includes price moves, flags and nearby events.",
+  "comparison": "Reviewed candidates only. Premium is a quoted difference, never realized savings.",
+  "declined": [
+    {
+      "id": "brief-pro",
+      "atomic": "500000",
+      "why": "Adds scores and macro context the task does not require.",
+      "premiumAtomic": "490000"
+    },
+    {
+      "id": "calendar",
+      "atomic": "30000",
+      "why": "Schedule only. No prices or risk flags.",
+      "premiumAtomic": "20000"
+    },
+    {
+      "id": "event-risk",
+      "atomic": "50000",
+      "why": "Dedicated event feed, without prices or risk flags.",
+      "premiumAtomic": "40000"
+    }
+  ],
+  "freeOption": {
+    "url": "https://www.blockchainiq.co/api/x402/v1/sample",
+    "note": "The free BTC sample tests parsing, without market prices."
+  },
+  "source": "https://www.blockchainiq.co/api/x402/v1",
+  "resources": 63,
+  "freeCount": 9,
+  "payment": {
+    "name": "Base",
+    "network": "eip155:8453",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "payTo": "0x617dA9383fbA67e86137BC4924b8b7E400fB7C9e",
+    "explorer": "https://basescan.org/tx/"
+  },
+  "observedAt": "2026-12-15T09:51:09.096Z",
+  "quoteExpiresAt": "2026-12-15T09:52:09.096Z",
+  "dataTtlSeconds": 300,
+  "spentAtomic": "0",
+  "lifetimeSeconds": 300,
+  "tool": "biq_open"
+}

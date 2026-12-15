@@ -1,0 +1,115 @@
+{
+  "slot": "Vercel AI SDK",
+  "transport": "BIQ HTTPS",
+  "task": {
+    "id": "open"
+  },
+  "source": "https://www.blockchainiq.co/api/x402/v1/brief",
+  "attribution": "Blockchain IQ · Data for research, not investment advice.",
+  "receivedAt": "2026-12-15T13:13:15.798Z",
+  "checkedAt": "2026-12-15T13:13:15.801Z",
+  "spentAtomic": "10000",
+  "receipt": {
+    "status": "SETTLED",
+    "requestedAt": "2026-12-15T13:13:11.984Z",
+    "source": "https://www.blockchainiq.co/api/x402/v1/brief",
+    "network": "eip155:8453",
+    "payer": "0x38D48853AA5dac50AC0Bbf73d63649f2fC4D73df",
+    "payTo": "0x617dA9383fbA67e86137BC4924b8b7E400fB7C9e",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "authorizedAtomic": "10000",
+    "spentAtomic": "10000",
+    "transaction": "0x6fd6616ad2365943fd40fb45cf53880e8b0083846a6c3cb686f5960471884cf7",
+    "explorer": "https://basescan.org/tx/0x6fd6616ad2365943fd40fb45cf53880e8b0083846a6c3cb686f5960471884cf7",
+    "http": 200
+  },
+  "data": {
+    "coins": [
+      {
+        "symbol": "btc",
+        "price": 45783.335,
+        "change24h": -2.2257130875823816,
+        "change7d": -4.076000735198193,
+        "change30d": -29.82458420192665
+      },
+      {
+        "symbol": "eth",
+        "price": 1402.0023004838413,
+        "change24h": -3.376290349766098,
+        "change7d": -3.4914471420695925,
+        "change30d": -23.515464481239512
+      },
+      {
+        "symbol": "sol",
+        "price": 56.205,
+        "change24h": -1.6836882933986663,
+        "change7d": -6.174669036853075,
+        "change30d": -23.233303570236295
+      },
+      {
+        "symbol": "xrp",
+        "price": 0.75425,
+        "change24h": -2.9024853999563893,
+        "change7d": -5.738884925294851,
+        "change30d": -22.15959783507294
+      }
+    ],
+    "breadth": {
+      "change24h": {
+        "up": 0,
+        "down": 4,
+        "observed": 4
+      },
+      "change7d": {
+        "up": 0,
+        "down": 4,
+        "observed": 4
+      },
+      "change30d": {
+        "up": 0,
+        "down": 4,
+        "observed": 4
+      }
+    },
+    "largestMove24h": "eth",
+    "best24h": "sol",
+    "worst24h": "eth",
+    "nextHighSeconds": null,
+    "flags": [
+      "1 high-importance event in the next 48h: ECB rate decision (2026-12-17)"
+    ],
+    "events": [
+      {
+        "title": "US PPI",
+        "importance": 2,
+        "at": "2026-12-15T13:30:00.000Z",
+        "dateET": "2026-12-15"
+      },
+      {
+        "title": "Ethereum Glamsterdam upgrade on Hoodi testnet",
+        "importance": 2,
+        "at": "2026-12-15T19:12:00.000Z",
+        "dateET": "2026-12-15"
+      },
+      {
+        "title": "US retail sales",
+        "importance": 2,
+        "at": "2026-12-16T13:30:00.000Z",
+        "dateET": "2026-12-16"
+      },
+      {
+        "title": "ECB rate decision",
+        "importance": 3,
+        "at": null,
+        "dateET": "2026-12-17"
+      }
+    ]
+  },
+  "basis": "BIQ as-of time",
+  "asOf": "2026-12-15T13:13:15.277Z",
+  "expiresAt": "2026-12-15T13:18:15.277Z",
+  "next": "Inspect flags, missing values and event timing before reuse.",
+  "status": "REVIEW",
+  "usable": true,
+  "tool": "biq_open"
+}

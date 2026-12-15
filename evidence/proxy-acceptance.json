@@ -1,0 +1,76 @@
+{
+  "startedUTC": "2026-12-15T12:03:10+00:00",
+  "environment": "Linux, fresh standalone copy, empty HOME and cache, npm offline. No wallet variables.",
+  "coreDependencies": 0,
+  "nativeDirectDependencies": 5,
+  "coreInstallCommand": "npm ci --ignore-scripts --no-audit --no-fund --offline",
+  "testCommand": "npm test",
+  "testOutput": "proxy-tests.txt",
+  "runs": [
+    {
+      "node": "v20.19.2",
+      "npm": "9.2.0",
+      "npmTestWallMs": 1048.8,
+      "tests": 82,
+      "pass": 82,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 433.354021
+    },
+    {
+      "node": "v22.24.0",
+      "npm": "10.9.9",
+      "npmTestWallMs": 514.9,
+      "tests": 82,
+      "pass": 82,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 313.911221
+    }
+  ],
+  "coreInstallMs": 436.6,
+  "offlineTransport": "Local HTTP CONNECT and HTTPS servers with in-process streams. TCP loopback listen returned EPERM. Temporary TLS test certificates only.",
+  "benchmark": {
+    "correct": 38,
+    "incorrect": 0,
+    "total": 38,
+    "wrong": []
+  },
+  "replayCommand": "node cli.mjs --capture --recipe events --json",
+  "processMs": [
+    174.8,
+    176.5,
+    176.0,
+    175.6,
+    176.1
+  ],
+  "medianReplayMs": 176.0,
+  "directProbe": {
+    "utc": "2026-12-15 12:01",
+    "node": "v20.19.2",
+    "command": "node cli.mjs --recipe open --probe --cap 10000 --json",
+    "proxyConfigured": false,
+    "output": "history/2026-12-15-direct-probe.json",
+    "status": "BLOCKED",
+    "code": "CATALOG_UNAVAILABLE",
+    "spentAtomic": "0",
+    "dnsCheck": "EAI_AGAIN",
+    "sandboxApproval": "approval request failed"
+  },
+  "earlierProbe": "live-probe.json is the earlier 09:51 UTC research run. No new live match in this sandbox.",
+  "liveProxyVerified": false,
+  "payment": {
+    "executed": false,
+    "spentAtomic": "0",
+    "transaction": null
+  },
+  "secretScan": {
+    "files": 43,
+    "findings": 0,
+    "locations": []
+  }
+}

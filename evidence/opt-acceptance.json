@@ -1,0 +1,87 @@
+{
+  "startedUTC": "2026-12-15T13:58:46+00:00",
+  "environment": "Linux. Fresh independent copies at paths containing spaces and Chinese characters. Empty HOME and npm cache. Offline. No wallet variables.",
+  "testCommand": "npm test",
+  "testOutput": "opt-tests.txt",
+  "coreInstallCommand": "npm ci --ignore-scripts --no-audit --no-fund --offline",
+  "runs": [
+    {
+      "node": "v20.19.2",
+      "npm": "9.2.0",
+      "firstStep": "node cli.mjs --capture --task \"Fed calendar for the next 7 days\"",
+      "firstStepResult": "Matched all README quote lines before installation",
+      "selectedPath": "/api/x402/v1/calendar",
+      "offlineCommands": [
+        "node demo.mjs",
+        "node cli.mjs --list --capture",
+        "node cli.mjs --recipe events --days 7 --min 2 --capture",
+        "npm run demo",
+        "node cli.mjs --help"
+      ],
+      "catalogRows": 63,
+      "walkthroughEqualsEvidence": true,
+      "expiredReceiptReview": "EXPIRED, exit 1, spentAtomic 10000",
+      "coreInstallMs": 453.2,
+      "tests": 100,
+      "pass": 100,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "benchmark": {
+        "correct": 38,
+        "incorrect": 0,
+        "total": 38,
+        "wrong": []
+      },
+      "secretScan": {
+        "files": 49,
+        "findings": 0,
+        "locations": []
+      },
+      "scanNegativeControls": "Two synthetic key shapes added separately alongside the valid receipt in a disposable copy. Each returned exit 1 and only its file and line. Restored copy scanned clean.",
+      "nativeLock": "Offline tree and install dry run passed. No native download."
+    },
+    {
+      "node": "v22.24.0",
+      "npm": "10.9.9",
+      "firstStep": "node cli.mjs --capture --task \"Fed calendar for the next 7 days\"",
+      "firstStepResult": "Matched all README quote lines before installation",
+      "selectedPath": "/api/x402/v1/calendar",
+      "offlineCommands": [
+        "node demo.mjs",
+        "node cli.mjs --list --capture",
+        "node cli.mjs --recipe events --days 7 --min 2 --capture",
+        "npm run demo",
+        "node cli.mjs --help"
+      ],
+      "catalogRows": 63,
+      "walkthroughEqualsEvidence": true,
+      "expiredReceiptReview": "EXPIRED, exit 1, spentAtomic 10000",
+      "coreInstallMs": 273.5,
+      "tests": 100,
+      "pass": 100,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "benchmark": {
+        "correct": 38,
+        "incorrect": 0,
+        "total": 38,
+        "wrong": []
+      },
+      "secretScan": {
+        "files": 49,
+        "findings": 0,
+        "locations": []
+      },
+      "scanNegativeControls": "Two synthetic key shapes added separately alongside the valid receipt in a disposable copy. Each returned exit 1 and only its file and line. Restored copy scanned clean.",
+      "nativeLock": "Offline tree and install dry run passed. No native download."
+    }
+  ],
+  "routing": "The original score covers test/tasks.json only. Additional regressions are in-sample. The separate Muse holdout was not available.",
+  "settlementEvidence": "settled-payment.json matched the supplied public original byte for byte. No live chain or payment calls in this run.",
+  "desk": "DOM harness with all ten recipes, time limits, cap and cutoff controls, local payment link and data checks. No browser screenshot in this run.",
+  "finishedUTC": "2026-12-15T13:58:58+00:00"
+}
