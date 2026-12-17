@@ -1,0 +1,110 @@
+{
+  "slot": "Vercel AI SDK",
+  "transport": "BIQ HTTPS",
+  "task": {
+    "id": "open"
+  },
+  "source": "https://www.blockchainiq.co/api/x402/v1/brief",
+  "attribution": "Blockchain IQ · Data for research, not investment advice.",
+  "receivedAt": "2026-12-17T17:24:07.160Z",
+  "checkedAt": "2026-12-17T17:24:07.163Z",
+  "spentAtomic": "10000",
+  "receipt": {
+    "status": "SETTLED",
+    "requestedAt": "2026-12-17T17:24:03.709Z",
+    "source": "https://www.blockchainiq.co/api/x402/v1/brief",
+    "network": "eip155:8453",
+    "payer": "0x38D48853AA5dac50AC0Bbf73d63649f2fC4D73df",
+    "payTo": "0x617dA9383fbA67e86137BC4924b8b7E400fB7C9e",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "authorizedAtomic": "10000",
+    "spentAtomic": "10000",
+    "transaction": "0x1a91e059a4edde9861e4d632da91df60fba14b69217180a50a22441ae0a6b20c",
+    "explorer": "https://basescan.org/tx/0x1a91e059a4edde9861e4d632da91df60fba14b69217180a50a22441ae0a6b20c",
+    "http": 200
+  },
+  "data": {
+    "coins": [
+      {
+        "symbol": "btc",
+        "price": 46188.34225117395,
+        "change24h": 7.910220453316175,
+        "change7d": -2.977736090857419,
+        "change30d": -28.992658161951613
+      },
+      {
+        "symbol": "eth",
+        "price": 1497.290927535194,
+        "change24h": 14.26823224189282,
+        "change7d": 1.7570669491116853,
+        "change30d": -17.9949229218356
+      },
+      {
+        "symbol": "sol",
+        "price": 58.18598195408453,
+        "change24h": 8.323525931461461,
+        "change7d": -1.8315790837334367,
+        "change30d": -21.805008776971093
+      },
+      {
+        "symbol": "xrp",
+        "price": 0.775835,
+        "change24h": 7.53829094185321,
+        "change7d": -2.6821958115368916,
+        "change30d": -21.020137876470603
+      }
+    ],
+    "breadth": {
+      "change24h": {
+        "up": 4,
+        "down": 0,
+        "observed": 4
+      },
+      "change7d": {
+        "up": 1,
+        "down": 3,
+        "observed": 4
+      },
+      "change30d": {
+        "up": 0,
+        "down": 4,
+        "observed": 4
+      }
+    },
+    "largestMove24h": "eth",
+    "best24h": "eth",
+    "worst24h": "xrp",
+    "nextHighSeconds": null,
+    "flags": [
+      "BTC moved +7.9% in 24h",
+      "2 high-importance events in the next 48h: ECB rate decision (2026-12-17); Bank of Japan rate decision (2026-12-18)"
+    ],
+    "events": [
+      {
+        "title": "Cronos Proposal 38 vote closes (CRO reserve burn, end of minting)",
+        "importance": 2,
+        "at": "2026-12-17T18:25:00.000Z",
+        "dateET": "2026-12-17"
+      },
+      {
+        "title": "ECB rate decision",
+        "importance": 3,
+        "at": null,
+        "dateET": "2026-12-17"
+      },
+      {
+        "title": "Bank of Japan rate decision",
+        "importance": 3,
+        "at": null,
+        "dateET": "2026-12-18"
+      }
+    ]
+  },
+  "basis": "BIQ as-of time",
+  "asOf": "2026-12-17T17:24:06.939Z",
+  "expiresAt": "2026-12-17T17:29:06.939Z",
+  "next": "Inspect flags, missing values and event timing before reuse.",
+  "status": "REVIEW",
+  "usable": true,
+  "tool": "biq_open"
+}

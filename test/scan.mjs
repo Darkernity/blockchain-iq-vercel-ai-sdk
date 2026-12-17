@@ -27,7 +27,7 @@ function publicReceipt(text) {
     (pair, field, value) => value === r[field] ? pair.replace(value, '') : pair)
 }
 export function scanText(file, text) {
-  if (file === 'evidence/settled-payment.json') text = publicReceipt(text)
+  if (['evidence/settled-payment.json','evidence/paid-2026-12-18.json'].includes(file)) text = publicReceipt(text)
   if (['demo-live-output.json','desk.html','evidence/walkthrough.json'].includes(file))
     text = text.replace(/"catalogSHA256"\s*:\s*"[0-9a-f]{64}"/g, '')
   if (file === 'manifest.json' || /^(?:skills\/)?biq-[a-z]+\/scripts\/run\.mjs$/.test(file))
