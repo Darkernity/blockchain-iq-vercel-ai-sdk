@@ -1,96 +1,156 @@
-# Right Call · Vercel AI SDK · One tool for the question
+# Right Call · Vercel AI SDK
 
-An agent needs seven days of Fed dates. Right Call picks `biq_events` and quotes **0.03 USDC** for the sourced calendar. It skips the **0.05 USDC** event feed because it can filter dates locally. The 0.01 USDC brief covers only 48 hours.
+**Right Call checks market claims against one 0.01 USDC Blockchain IQ brief and shows your agent what it can say, why, and until when.**
 
-Only **420 of 34,062** x402 endpoints reached ten paying wallets in the [supplied 30-day study](#evidence-and-scope). Right Call shows when a smaller purchase answers the question.
+**SOL ranked first. Did it rise?** It fell 1.68% over 24h, the smallest drop of four. Over 7d it ranked last.
 
-**Node 20.0.0+** for core and native setup. Check `node --version` in the same shell. Run each command from the folder containing this README and `cli.mjs`. Quote paths containing spaces. **The default never pays.** Only `--pay` authorizes spending.
+Blockchain IQ · 15 Dec 2026 · **HISTORICAL / EXPIRED** · [TX 0x6fd6616a…71884cf7](evidence/settled-payment.json)
 
-**1 · Quote the calendar offline** — no install or wallet
+[Run the judge payment](#judge-run--one-real-paid-call) · [Replay offline](#replay-offline) · No install needed for `node inspect.mjs --archive`
 
-~~~sh
-node cli.mjs --capture --task "Fed calendar for the next 7 days"
+Actual output of that command on the archived brief, **HISTORICAL / EXPIRED** (payment and review lines omitted):
+
+~~~text
+RIGHT CALL   Blockchain IQ · HISTORICAL · now EXPIRED
+Draft        SOL led the four, so it rose. (24h)
+led          SUPPORTED · rank 1/4 · 24h · 4/4 observed · 0 up, 4 down · data.coins[].change24h
+rose         CONTRADICTED · 24h · 4/4 observed · data.coins[2].change24h
+eventTime    UNKNOWN · ECB rate decision · TIME_MISSING · 2026-12-17 ET · data.events[3].at
+Checked      SOL fell 1.68%, the smallest decline of the four. · as of 2026-12-15T13:13:15.277Z
 ~~~
 
-**2 · Check the live BIQ brief on Base** — unsigned, HTTPS only
+## Judge run · one real paid call
+
+Run setup without wallet credentials. The probe checks the live quote and spends nothing. The final command authorizes one real purchase, capped at 0.01 USDC. Use a fresh intent for a new purchase and keep it for lookup. Check `receipt.status`, `receipt.transaction` and `spentAtomic` before interpreting the market data. A settled purchase can still require review.
+
+**Node 20+.** Use WSL on Windows (the commands use POSIX redirection and shell syntax, and the core tests need OpenSSL). The earlier public clone used Node 24.22.1 and npm 10.9.4. Allow npm and BIQ HTTPS access. [Proxy and CA setup](#https-proxy). Use a dedicated Base wallet with at least 0.01 native USDC. Use a 0x-prefixed 32-byte hex key in `BIQ_PRIVATE_KEY`. Supply credentials **only to the authorized payment Node process**. Keep them out of npm, arguments, files, logs and chat.
+
+~~~sh
+git clone https://github.com/Darkernity/blockchain-iq-vercel-ai-sdk.git
+cd blockchain-iq-vercel-ai-sdk
+node --version
+npm run setup
+~~~
+
+Require setup exit 0 and the [native check](native/check.mjs) to pass. Then probe without credentials.
 
 ~~~sh
 node cli.mjs --recipe open --probe --cap 10000 --json
 ~~~
 
-[Earlier direct probe, 15 Dec 2026 09:51 UTC](evidence/live-probe.json) · `MATCHED_402` · 63 resources · `brief` 10000 atomic · cap 10000 · unsigned price check
+Expect `MATCHED_402`, `selected.id=brief`, `selected.atomic="10000"` and `spentAtomic="0"` at the sample price. A probe cannot establish settlement. Stop on changed terms or failure. Keep the cap and payee checks intact.
 
-**3 · Optional real payment** — one `open` request, capped at **0.01 USDC**. Use a dedicated Base wallet with at least 0.01 USDC (native to Base). Check [wallet requirements](#payment-and-reconciliation) first.
+**Real charge.** Only for a newly authorized purchase, replace `judge-vercel-7f3a` with your own unique intent. In bash or zsh, the block below reads the key hidden — never typed into shell history, a file or an argument — passes it only to this one Node process, then unsets it; do not `export` it. It saves this purchase's complete stdout to a new private JSON file outside the repository (`umask 077`; it stops rather than overwrite an existing file) and prints the payment exit status separately, so the receipt survives even on exit 1. That saved file is what the claim checker reads next; the journal alone stores only receipts. An existing result file may be an earlier receipt: do not overwrite it or pay again to replace it. Only a separately authorized new purchase gets a new intent and a new filename.
 
-Run setup with **no wallet variables** in npm’s environment. Wait for the native check to pass.
-
-~~~sh
-npm run setup
+~~~bash
+RESULT_FILE="$HOME/right-call-vercel-result.json"
+if [ -e "$RESULT_FILE" ]; then
+  echo "Stop: $RESULT_FILE already exists. Do not overwrite it or pay again to replace it."
+else
+  printf 'BIQ_PRIVATE_KEY (hidden): '
+  IFS= read -rs _k; echo
+  ( umask 077; set -C; BIQ_PRIVATE_KEY="$_k" node cli.mjs --recipe open --cap 10000 --intent judge-vercel-7f3a --pay --json > "$RESULT_FILE" ); PAY_EXIT=$?
+  unset _k
+  printf 'payment exit %s\n' "$PAY_EXIT"
+  cat "$RESULT_FILE"
+fi
 ~~~
 
-For a new purchase, replace `judge-vercel-7f3a` with your own unique intent. Save it for lookup. Inject `BIQ_PRIVATE_KEY` **only** into this Node process.
+1. Check `receipt.http=200`, `receipt.status=SETTLED`, a nonempty transaction on Base and spend matching the fresh quote. Verify the chain record independently. Live catalog and 402 terms govern each purchase.
+2. Check `status`, `expiresAt` and `next`. Exit 1 with `UNKNOWN` or `EXPIRED` may still mean money was spent. Preserve the receipt.
+3. Check `tool=biq_open`. If the saved JSON is the complete settled result, check it at once — the brief is valid for minutes, not hours — instead of reading `data.best24h` by hand. In the same shell (in a new shell, first set `RESULT_FILE` to the saved path), with no wallet variables:
 
 ~~~sh
-node cli.mjs --recipe open --cap 10000 --intent judge-vercel-7f3a --pay --json
+node inspect.mjs --stdin --asset sol --period 24h --json < "$RESULT_FILE"
 ~~~
 
-**Paid brief · Base · 10000 atomic USDC · SETTLED** — [TX 0x6fd6616a…71884cf7](evidence/settled-payment.json). The local receipt contains the full transaction ID and explorer URL. Muse checked the settlement on chain.
+This is read-only: no network, journal or new spend. Read `claims` (`led` and `rose` judged separately, plus an untimed high-impact event if the card has one), `currentText`, `reuseNow` and `cutoffExclusive`. A fresh market need not repeat the historical SOL ranking or direction; whatever the new card shows, the checker states only what it supports, and a completed check exits 0 even when a claim is contradicted. If the purchase did not settle, the file is missing or incomplete, or the checker returns `EXPIRED` (exit 1, `currentText=null`), keep the receipt and reconcile below — never pay again to recover or refresh a result. Other claims, assets and periods: [check a fresh trusted result](#check-a-fresh-trusted-result).
 
-BIQ’s snapshot at **2026-12-15 13:13:15 UTC** has expired. BTC, ETH, SOL and XRP all fell over each measured interval. Breadth was **0 up, 4 down** over 24h, 7d and 30d. The response flagged the Dec 17 ECB rate decision without a time, so the data required `REVIEW`. The saved card identifies the tool as `biq_open`.
+### Reconcile before taking any further action
 
-[Interactive desk](desk.html) · [Offline quote](demo-live-output.json) · [Decision walkthrough](evidence/walkthrough.json) · [Test results](evidence/opt-acceptance.json) · [MIT](LICENSE)
-
-## Reading the offline quote
-
-~~~text
-PICK     https://www.blockchainiq.co/api/x402/v1/calendar   0.03 USDC
-WHY      Filter the sourced calendar locally. No need to pay for a server-side window.
-SKIP     event-risk  0.05   Local filtering gives the requested dates and sources.
-SKIP     brief-pro  0.50   Adds scores and macro context the task does not require.
-TOOL     biq_events
-SPENT    0.00 USDC
-~~~
-
-[Published digest tools](https://github.com/sadiomonro-boop/blockchain-iq-vercel-ai-sdk) combine two calls. Here the host exposes one tool and locks its arguments. The calendar quote is 0.02 USDC below the server-filtered feed. Routing requires no model call. The comparison uses catalog prices. The separate paid run above used `brief`.
-
-## HTTPS proxy
-
-BIQ GETs are pinned to `www.blockchainiq.co:443`. Set either `HTTPS_PROXY` or `https_proxy` to a trusted `http://` proxy before starting Node, then run step 2. Unset both for direct HTTPS. The [client](src/transport.mjs) rejects invalid proxy URLs before sending a request. It never follows redirects or retries a request.
-
-- **Node 24 recommended.** Set [`NODE_USE_ENV_PROXY=1`](https://nodejs.org/learn/http/enterprise-network-configuration) before startup. Global `fetch` uses Node’s undici environment proxy and TLS verification. Restart after changing the proxy. Different values for the two proxy variables, disabled TLS verification or a missing environment proxy agent stop the request.
-- **Built-in tunnel for Node 20 and 22.** Leave `NODE_USE_ENV_PROXY` unset. On any supported version, a configured proxy without this opt-in uses a fresh CONNECT tunnel and verifies the destination certificate. This path prefers `HTTPS_PROXY` if both variables are set.
-
-In fetch mode, a match in either [`NO_PROXY` or `no_proxy`](https://github.com/nodejs/undici/blob/main/docs/docs/api/EnvHttpProxyAgent.md) stops the request with `NO_PROXY_CONFLICT`. Check for `*`, the target host, parent domains such as `blockchainiq.co`, suffixes such as `.blockchainiq.co` and wildcards such as `*.blockchainiq.co:443`.
-
-Percent-encode the username and password separately. Use a trusted link to the proxy because [Basic credentials](https://www.rfc-editor.org/rfc/rfc7617.html#section-4) travel over HTTP on CONNECT before destination TLS. The client keeps them out of destination headers, logs and errors. The x402 SDK manages its own `fetch` calls. On Node 24 the same startup flag enables Node’s environment proxy for those calls.
-
-## Payment and reconciliation
-
-Use a dedicated Base wallet with native USDC and a 0x-prefixed, 32-byte EVM private key. Supply `BIQ_PRIVATE_KEY` only through the payment process environment. Keep keys out of files, arguments, logs and chat.
-
-Choose 3–48 ASCII letters, digits, underscores or hyphens for the intent, starting with a letter or digit. Use the same machine and home directory for payment and lookup. On Windows, use a Linux shell under WSL for these steps. The journal syncs directories and the shell examples use POSIX redirection. Native Windows payment is unverified.
-
-Setup uses `npm ci --prefix native` with lifecycle scripts disabled, then runs the [keyless check](native/check.mjs). The paid command fetches a new catalog and challenge, checks the price, network, asset and recipient, and authorizes at most one signed request. Saved probes and captures cannot authorize a purchase.
-
-- For `receipt.status` of `SETTLED`, keep `receipt.transaction` and confirm it in the wallet. A response can carry a valid receipt even if the data is unusable or expired.
-- On `PENDING`, timeout or a lost response, treat spend as unknown. Use only `node cli.mjs --receipt judge-vercel-7f3a --json`, substituting the **original** intent. Match the original time, network, payer, recipient, amount and any transaction ID against wallet history. Never retry with a fresh intent. The lookup reads local state and cannot verify chain finality.
-
-## Explore the decisions
+Keep the original output, especially `RESULT_WRITE_FAILED_KEEP_THIS_RECEIPT`. On the same machine, in the same repository and HOME, look up the **original** intent without credentials. Replace the example with the exact value you used.
 
 ~~~sh
-node demo.mjs
+node cli.mjs --receipt judge-vercel-7f3a --json
+~~~
+
+This reads local records only. With no local record for that intent it exits **1** with `code=NO_RECEIPT`; that absence cannot rule out a charge. On `PENDING`, timeout, lost output or conflict, check the time, network, payer, payee, amount and transaction against your records. **Never retry, switch intents or remove a lock to recover a result.** Intents share one namespace across slots in the same HOME. Use 3–48 ASCII letters, digits, underscores or hyphens starting with a letter or digit. Include the slot name.
+
+## Replay offline
+
+Run commands independently from this repository root. The examples below require no wallet or payment. A historical replay always costs zero.
+
+~~~sh
+node inspect.mjs --archive
+node inspect.mjs --archive --claim led --asset sol --period 7d
+node inspect.mjs --archive --claim rose --asset sol --period 30d
+node inspect.mjs --archive --claim eventTime --event 3
+node inspect.mjs --archive --at before
+node inspect.mjs --archive --at cutoff --json
+node inspect/render-desk.mjs --check
+~~~
+
+The first command checks a deliberately flawed draft against the [paid brief](evidence/settled-payment.json). The answer changes with the lookback window on **one** snapshot.
+
+| SOL lookback | Rank by signed change | Direction | Leader |
+|---|---:|---:|---|
+| 24h | 1/4 | −1.68% | SOL |
+| 7d | 4/4 | −6.17% | ETH |
+| 30d | 2/4 | −23.23% | XRP |
+
+The 24h gap between first and last was **1.69 percentage points**, calculated before rounding. The ECB decision had a Dec 17 ET date and no time. The check returns `UNKNOWN` for that time. Verify it with the publisher. One millisecond before 13:18:15.277 UTC the card required `REVIEW`. At the cutoff the statement disappears. The receipt stays.
+
+Open [desk.html](desk.html) locally after cloning. Try 7d, **Show source fields** and **At cutoff**. Change asset or period again. Select **Original check** to restore the past reading. **Change the question** opens captured quotes. The separate calendar simulation uses [walkthrough data](evidence/walkthrough.json).
+
+### Check a fresh trusted result
+
+The judge run above already checks the new result. Use this reference for another claim, asset or period on the same complete, trusted CLI JSON saved outside the repository, run separately without wallet variables. The example below deliberately uses the expired archive instead and exits **1** with `currentText=null`.
+
+~~~sh
+node inspect.mjs --stdin --claim rose --asset sol --period 24h --json < evidence/settled-payment.json
+~~~
+
+The journal stores receipts only, and the CLI itself does not create a result file — the judge-run block saves its stdout. If you lack the full output, keep the receipt and use historical replay. Never repurchase to recover a file. The [checker](inspect/claims.mjs) compares host, URL, network, payment fields and times. It cannot authenticate edited JSON or prove chain finality.
+
+- Choose `rose` or `led`, one of `btc eth sol xrp` and one of `24h 7d 30d`. A rise requires a positive finite value. A sole lead requires one valid observation per asset, all four present. Ties for first contradict a sole lead. Missing and duplicate rows invalidate affected claims. Extra coins are excluded. Tiny nonzero changes retain direction.
+- Use `eventTime` with a zero-based `--event` index from your own card. An absent event means only that the card did not list it. A missing timezone leaves the time unknown.
+- `--archive` always leaves `currentText` empty. `--stdin` reads up to 1 MiB and uses the system clock. The earliest of card expiry, five minutes from `asOf` and a known major release is exclusive. Keep review warnings with any quoted facts. A single unsupported question can return `UNKNOWN` even on a `READY` card.
+- Use `--json` for evidence paths and review items. Completed checks exit 0, including contradictions and isolated unknowns. Unusable input or a required reconciliation exits 1. Invalid arguments exit 2.
+
+### AI SDK claim demo
+
+`biq_check_claim` complements `biq_open` by checking a claim against a brief the host already holds. The LLM can trigger a deterministic, host-locked verification boundary inside `generateText`, but it cannot override the asset, period or clock locked by the host, or inject invented figures into the result.
+
+After setup succeeds, run the offline demonstration and its independent tests.
+
+~~~sh
+node native/claim-demo.mjs
+node --test-reporter=spec native/claim-tool.test.mjs
+~~~
+
+**Real SDK · mock model · offline.** [The demo](native/claim-demo.mjs) uses the locked `ai` 6.0.347, `MockLanguageModelV3` and `generateText`. The host fixes the card and question before exposing one [read-only tool](native/claim-tool.mjs), `biq_check_claim`, with strict empty input and zero retries. It reads one local tool result, discards model prose and rechecks expiry before composing a current statement. No payment tools or provider key are needed. See [release checks](evidence/release-check.md) for the actual run status.
+
+## Compare quotes offline
+
+~~~sh
+node cli.mjs --capture --task "Fed calendar for the next 7 days"
+node cli.mjs --capture --recipe open --cap 10000 --json
+node cli.mjs --capture --recipe controls
+node cli.mjs --capture --recipe events --days 7 --cap 30000 --json
+node cli.mjs --capture --recipe window --days 7 --cap 50000 --json
+node cli.mjs --capture --recipe library --coin sol --json
 node cli.mjs --list --capture
-node cli.mjs --recipe events --days 7 --min 2 --capture
+node demo.mjs
 ~~~
 
-The following commands use the network.
+The [15 Dec 2026 capture](evidence/catalog.json) lists 63 resources, 9 free. Calendar dates with sources quote 30000 atomic. The server-computed count requires event-risk at 50000. The 20000 difference is a price comparison. The free index only quotes discovery. The [walkthrough](evidence/walkthrough.json) separates a catalog quote, a free sample and a simulated decision.
+
+Run each negative check separately. Both are expected to exit **1**. The first returns `OVER_CAP` without buying anything. The second returns `EXPIRED` and keeps the original spend of 10000 atomic.
 
 ~~~sh
-node cli.mjs --recipe sample --read --json
-node cli.mjs --native --task "Fed calendar for the next 7 days" --json
+node cli.mjs --capture --recipe window --days 7 --cap 30000 --json
+node review.mjs < evidence/settled-payment.json
 ~~~
-
-The walkthrough freezes time at the catalog review. It includes one real [free BTC sample](evidence/sample.json) and explicitly simulated before/after decisions. The native command also needs setup. The live path never substitutes a saved quote. Open `desk.html` in a browser for a self-contained cap slider and a simulated expiry button. It makes no external requests.
 
 ## Use it from a Vercel AI SDK app
 
@@ -104,7 +164,7 @@ export async function priceEvents(model) {
 }
 ~~~
 
-The host fixes the task, cap and allowed tool before generation. The AI SDK receives one `activeTools` entry, a forced `toolChoice` and an empty strict Zod input. Unknown or mixed tasks stop with `CLARIFY_TASK`. The model can request a quote only. A separate local operator command executes the chosen `tool()` with one payment permission. Supplying a remote model to your own app may cost extra.
+The host fixes the task, cap and allowed tool before generation. The AI SDK receives one `activeTools` entry, a forced `toolChoice` and an empty strict Zod input. Unknown or mixed tasks stop with `CLARIFY_TASK`. The existing `ask` interface only quotes. The separate claim checker reads an already purchased brief. A separate local operator command executes the chosen `tool()` with one payment permission. Supplying a remote model to your own app may cost extra.
 
 [Setup check](native/check.mjs) runs a local AI SDK tool call with a mock model and a saved catalog. The zero-dependency path exercises the selection policy without importing `ai`. [AI SDK tools](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling) · [generateText](https://ai-sdk.dev/docs/reference/ai-sdk-core/generate-text)
 
@@ -127,18 +187,20 @@ Choose `--recipe` for a precise request. Try `--task "查未来 7 天议息日�
 
 Both event modes take `--days 1..90` and `--min 1..3`. Local windows start at retrieval and end at Eastern midnight after the requested calendar days. The HTTP Date header provides a reference time. It cannot establish when publishers edited their schedules. Untimed high-importance events require review. Gaps and more pages stay explicit. An issuer log covers reported deployments only. The issuer snapshot reports seven-day net issuance by deployment. It cannot establish total circulating supply.
 
-Each route defines when to skip, candidate paths, free alternatives, caps and lifetimes in [recipes](src/recipes.mjs). The planner sorts eligible candidates by integer price. It promises the cheapest **reviewed sufficient** candidate. It never purchases arbitrary catalog entries or automatically bundles calls. A price change can change the winner. A full catalog listing is available with `node cli.mjs --list`.
+Each route defines when to skip, candidate paths, free alternatives, caps and lifetimes in [recipes](src/recipes.mjs). The planner sorts eligible candidates by integer price. It promises the cheapest **reviewed sufficient** candidate. It never purchases arbitrary catalog entries or automatically bundles calls. A price change can change the winner. To read the live catalog over HTTPS without paying, use `node cli.mjs --list`.
 
 ## Payment and reuse boundaries
 
 - [Protocol guard](src/protocol.mjs) checks [BIQ x402 v2](https://www.blockchainiq.co/blog/pay-per-call-crypto-data-x402), exact resource and query, one offer on the pinned network, `exact`, [native USDC](https://developers.circle.com/stablecoins/usdc-contract-addresses), payee, amount, timeout up to 300 s and scheme metadata. No redirects. Local quotes expire after 60 s. Missing or changed facts stop execution.
 - [Orchestrator](src/run.mjs) allows one unsigned challenge and at most one signed GET. [x402 SDK](https://github.com/x402-foundation/x402/blob/main/typescript/packages/core/README.md) creates the payload and signature header. Only a matching successful settlement header with a transaction ID on HTTP 200 records spend.
 - [Journal](src/journal.mjs) creates a private exclusive hold under `~/.right-call/v1` before signing. It stores public receipt facts only. The lock covers processes sharing the same local home and intent. Multiple machines, deleted records and newly chosen intents are outside that boundary.
-- [Decision](src/decision.mjs) includes a hard exclusive cutoff. Pipe a **trusted** saved decision to `node review.mjs < card.json` before reuse. The local clock check discards expired data. It cannot authenticate an edited file. Use the data for research only.
+- [Decision](src/decision.mjs) includes a hard exclusive cutoff. Recheck a **trusted** saved decision with [review.mjs](review.mjs) before reuse. The local clock check discards expired data. It cannot authenticate an edited file. Use the data for research only.
 
 ## Evidence and scope
 
-The [CONNECT tests](test/proxy.test.mjs) use OpenSSL to generate temporary TLS certificates. The [fetch tests](test/fetch.test.mjs) use local substitutes for the network and exercise Node’s built-in redirect handling and gzip decoding offline. No npm dependencies are required for the core.
+The [release checks](evidence/release-check.md) separate this revision from the earlier anonymous public clone of `411696a`. That baseline passed through unsigned pre-payment checks. The [historical payment](evidence/settled-payment.json) predates this revision. [Earlier local probe](evidence/local-proxy-probe.json) · [Earlier test results](evidence/opt-acceptance.json) · [MIT](LICENSE)
+
+The [core tests](test/common.test.mjs) need Node and OpenSSL. Run these in a clean copy without additional exports. The repository root has no dependencies, so the offline `ci` needs no package cache; locked native dependencies are installed only by `npm run setup`.
 
 ~~~sh
 npm ci --ignore-scripts --no-audit --no-fund --offline
@@ -147,19 +209,19 @@ npm run accuracy
 npm run scan
 ~~~
 
-| [Clean offline copy](evidence/opt-acceptance.json) · Linux | Result |
-|---|---:|
-| Root dependencies / native direct dependencies | 0 / 5 |
-| [Core and host tests](evidence/opt-tests.txt), including [desk controls](test/desk.test.mjs) | 100 passed, 0 failed, 0 skipped |
-| [Original hand-written tasks](test/tasks.json) | 38/38 correct, including 4 abstentions |
-| [Pattern scan](test/scan.mjs) | 49 files, 0 findings |
+The [38 development cases](test/tasks.json) measure routing, endpoint and requested days, including four expected clarifications. The separate frozen set scored **27/30 historically**; the three failures were over-clarifications, counted as failures. Routing is unchanged in this revision, so the earlier frozen set was not rerun. Neither score measures payment success.
 
-The [additional routing cases](test/common.test.mjs) are in-sample regressions. They do not change the 38-task benchmark. The scanner checks project files except dependencies, Git metadata and npm caches. It checks the payment evidence and recognizes the matching public transaction and explorer fields of a settled receipt.
+[Inspector tests](test/inspect.test.mjs) · [Page tests](test/desk.test.mjs) · [Slot tests](test/slot.test.mjs) · [BIQ directory](https://www.blockchainiq.co/api/x402/v1) · [Contest](https://promo.blockchainiq.co/happy-holidays/)
 
-**Separate live run · 15 Dec 2026** — Muse reported a clean copy with an empty home, a successful offline first step, `MATCHED_402` and a successful locked setup (27 packages in 21 s). The paid brief is recorded separately above. The [earlier probe](evidence/live-probe.json) and [earlier installation measurements](evidence/acceptance.json) predate that rehearsal. A public clone still needs verification after publication.
+## HTTPS proxy
 
-**Market source** — Project brief supplied by the entrant, 2026-12-15. A 30-day sample covered 34,062 endpoints. 420 had at least 10 distinct paying wallets. 94.4% of descriptions lacked use-when guidance. The BIQ subset counted 39 endpoints and 414 payments. Brief had 71 wallets and 147 payments, calendar 3 and 6. Most long-tail entries had 1–6 wallets. Raw observations, full methodology and public source URL are unknown. These numbers were not independently reproduced and do not establish cause.
+BIQ GETs are pinned to `www.blockchainiq.co:443`. Set either `HTTPS_PROXY` or `https_proxy` to a trusted `http://` proxy before starting Node, then run the unsigned probe. Unset both for direct HTTPS. The [client](src/transport.mjs) rejects invalid proxy URLs before sending a request. It never follows redirects or retries a request.
 
-**Catalog source** — [BIQ’s official directory](https://www.blockchainiq.co/api/x402/v1) returned 63 entries, 54 priced and 9 free on the review date. The payment sample and catalog count have different scopes. [Projected fields](evidence/catalog.json) retain all IDs, methods, paths, classes, price strings and payment rails. The [sample](https://www.blockchainiq.co/api/x402/v1/sample) credits AWS Public Blockchain Data aggregated by BIQ. The seller roster is an extra free route identified by BIQ outside the nine catalog entries.
+- **Node 24 recommended.** Set [`NODE_USE_ENV_PROXY=1`](https://nodejs.org/learn/http/enterprise-network-configuration) before startup. Global `fetch` uses Node’s undici environment proxy and TLS verification. Restart after changing the proxy. Different values for the two proxy variables, disabled TLS verification or a missing environment proxy agent stop the request.
+- **Built-in tunnel for Node 20 and 22.** Leave `NODE_USE_ENV_PROXY` unset. On any supported version, a configured proxy without this opt-in uses a fresh CONNECT tunnel and verifies the destination certificate. This path prefers `HTTPS_PROXY` if both variables are set.
 
-[Contest rules](https://promo.blockchainiq.co/happy-holidays/) · [Technical tests](test/common.test.mjs) · [Slot tests](test/slot.test.mjs) · [MIT license](LICENSE)
+In fetch mode, a match in either [`NO_PROXY` or `no_proxy`](https://github.com/nodejs/undici/blob/main/docs/docs/api/EnvHttpProxyAgent.md) stops the request with `NO_PROXY_CONFLICT`. Check for `*`, the target host, parent domains such as `blockchainiq.co`, suffixes such as `.blockchainiq.co` and wildcards such as `*.blockchainiq.co:443`.
+
+Percent-encode the username and password separately. Use a trusted link to the proxy because [Basic credentials](https://www.rfc-editor.org/rfc/rfc7617.html#section-4) travel over HTTP on CONNECT before destination TLS. The client keeps them out of destination headers, logs and errors. The x402 SDK manages its own `fetch` calls. On Node 24 the same startup flag enables Node’s environment proxy for those calls.
+
+If your network needs an extra trust root, set `NODE_EXTRA_CA_CERTS` to a trusted CA file before starting Node or npm. Keep TLS certificate checks enabled.
